@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# commit-msg hook: reject a commit whose message is not Conventional Commits.
+# Install by linking or delegating to this file; see reference/hook-setup.md.
+set -euo pipefail
+
+MSG_FILE="$1"
+
+# Find this script's real directory, following symlinks, so the linter beside
+# it is found however the hook was installed.
+src="$0"
+while [ -L "$src" ]; do
+  dir="$(cd "$(dirname "$src")" && pwd)"
+  src="$(readlink "$src")"
+  case "$src" in /*) ;; *) src="$dir/$src" ;; esac
+done
+LINT="$(cd "$(dirname "$src")" && pwd)/lint-commit.sh"
+
+# Messages git writes itself are not expected to follow the format.
+header="$(grep -vE '^[[:space:]]*#' "$MSG_FILE" | grep -vE '^[[:space:]]*$' | head -n1 || true)"
+case "$header" in
+  "Merge "*|"Revert "*|"Reapply "*|"fixup! "*|"squash! "*|"amend! "*) exit 0 ;;
+esac
+
+# Lint a copy without comment lines; git removes those after this hook runs.
+tmp="$(mktemp)"
+trap 'rm -f "$tmp"' EXIT
+grep -vE '^[[:space:]]*#' "$MSG_FILE" > "$tmp" || true
+if ! "$LINT" -f "$tmp"; then
+  echo "" >&2
+  echo "commit-msg: the message is not Conventional Commits (errors above)." >&2
+  exit 1
+fi

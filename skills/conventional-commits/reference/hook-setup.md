@@ -1,118 +1,52 @@
-# Enforcing Conventional Commits with a git hook
+# Checking every commit with a git hook
 
-A `commit-msg` hook validates every commit message against Conventional Commits
-and strips machine-added attribution trailers before the commit is recorded. It
-runs on `git commit` regardless of who commits (a person or an agent), so it is
-the hard-enforcement layer that a CLAUDE.md instruction cannot guarantee on its
-own.
+`scripts/commit-msg` is a git `commit-msg` hook. It runs `lint-commit.sh` on
+each new message and rejects the commit when the message does not follow the
+format. It runs whoever commits, a person or an agent, so it enforces what an
+instruction can only ask for.
 
-This setup keeps one canonical script and points every repo at it, so behavior
-changes in one place. It deliberately does not set a global `core.hooksPath`,
-which would override and silently disable other repos' own hooks.
+Messages git writes itself (merge, revert, reapply, fixup, squash, amend) are
+not checked. Subject case and a trailing period are reported as warnings and
+do not block the commit.
 
-## 1. The canonical hook script
+In the commands below, `SKILL_DIR` is the absolute path of this skill's
+directory.
 
-Save as `~/.claude/git-hooks/commit-msg` and `chmod +x` it:
+## One existing repository
 
 ```bash
-#!/usr/bin/env bash
-# Conventional Commits gate, plus a stripper for Claude attribution trailers.
-# Strip trailers first, then validate against Conventional Commits 1.0.0.
-# Bypass once with:  git commit --no-verify
-set -euo pipefail
-
-MSG_FILE="$1"
-LINT="$HOME/.claude/skills/conventional-commits/scripts/lint-commit.sh"
-
-tmp="$(mktemp)"; tmp2="$(mktemp)"
-trap 'rm -f "$tmp" "$tmp2"' EXIT
-
-# 1. Remove Claude attribution lines anywhere in the message, then drop any
-#    blank lines left dangling at the end. A human "Co-authored-by:" that does
-#    not name Claude is preserved.
-awk '
-  { buf[++c] = $0 }
-  END {
-    for (i = 1; i <= c; i++) {
-      low = tolower(buf[i])
-      if (low ~ /^[[:space:]]*co-authored-by:.*claude/)        drop[i] = 1
-      else if (low ~ /generated with[[:space:]].*claude code/) drop[i] = 1
-    }
-    last = 0
-    for (i = 1; i <= c; i++) if (!drop[i] && buf[i] ~ /[^[:space:]]/) last = i
-    for (i = 1; i <= last; i++) if (!drop[i]) print buf[i]
-  }
-' "$MSG_FILE" > "$tmp"
-cp "$tmp" "$MSG_FILE"
-
-# 2. Skip messages git generates that are not meant to be conventional.
-header="$(grep -vE '^[[:space:]]*#' "$MSG_FILE" | grep -vE '^[[:space:]]*$' | head -n1 || true)"
-case "$header" in
-  "Merge "*|"Revert "*|"Reapply "*|"fixup! "*|"squash! "*|"amend! "*) exit 0 ;;
-esac
-
-# 3. Lint a comment-stripped copy (git removes '#' lines after this hook runs).
-grep -vE '^[[:space:]]*#' "$MSG_FILE" > "$tmp2" || true
-if ! "$LINT" -f "$tmp2"; then
-  echo "" >&2
-  echo "commit-msg: message is not Conventional Commits (errors above)." >&2
-  echo "Fix it, or bypass once with:  git commit --no-verify" >&2
-  exit 1
-fi
-exit 0
+ln -s "$SKILL_DIR/scripts/commit-msg" <repo>/.git/hooks/commit-msg
 ```
 
-It depends on this skill's `scripts/lint-commit.sh` being at the path above. If
-the skill lives elsewhere, edit the `LINT=` line.
+The link keeps one copy of the script, so a later change to it reaches every
+repository. If the repository already has a `commit-msg` hook, do not replace
+it: call this script from the existing hook.
 
-## 2. Turn it on for a single existing repo
+## Every repository created from now on
 
-Symlink the repo's hook at the canonical script (so edits propagate):
+Git copies a template directory into each new or cloned repository. Put a
+small hook there that hands over to the script:
 
 ```bash
-ln -sf ~/.claude/git-hooks/commit-msg <repo>/.git/hooks/commit-msg
+TEMPLATE=<a directory of your choice>
+mkdir -p "$TEMPLATE/hooks"
+printf '#!/usr/bin/env bash\nexec "%s/scripts/commit-msg" "$@"\n' "$SKILL_DIR" \
+  > "$TEMPLATE/hooks/commit-msg"
+chmod +x "$TEMPLATE/hooks/commit-msg"
+git config --global init.templateDir "$TEMPLATE"
 ```
 
-If the repo already has a `commit-msg` hook, do not overwrite it blindly:
-either fold its logic into the canonical script or chain to it.
+This affects only repositories created or cloned afterwards. It does not set
+`core.hooksPath`, which would switch off the hooks other repositories already
+have.
 
-## 3. Turn it on for every future repo
-
-Set a git template directory once; every `git init` and `git clone` afterward
-copies its hooks into the new repo's `.git/hooks/`:
+## Verify
 
 ```bash
-mkdir -p ~/.claude/git-template/hooks
-cat > ~/.claude/git-template/hooks/commit-msg <<'EOF'
-#!/usr/bin/env bash
-# Delegates to the canonical hook so there is one source of truth.
-exec "$HOME/.claude/git-hooks/commit-msg" "$@"
-EOF
-chmod +x ~/.claude/git-template/hooks/commit-msg
-git config --global init.templateDir ~/.claude/git-template
-```
-
-The template shim delegates to the canonical script, so the rules stay in one
-file. `init.templateDir` is additive and only affects newly created or cloned
-repos; it never overrides an existing repo's hooks.
-
-## 4. Verify
-
-```bash
-# In a throwaway repo, a non-conventional message is rejected:
-git init -q /tmp/hooktest && cd /tmp/hooktest
-git config user.email t@t && git config user.name t
+cd "$(mktemp -d)" && git init -q
+git config user.email t@example.com && git config user.name t
+ln -sf "$SKILL_DIR/scripts/commit-msg" .git/hooks/commit-msg
 echo x > f && git add f
-git commit -m "just fix stuff"        # -> rejected
-git commit -m "feat: add f"           # -> accepted
+git commit -m "fixed stuff"     # rejected
+git commit -m "feat: add f"     # accepted
 ```
-
-## Behavior summary
-
-- Rejects any message whose header is not `type(scope): subject`.
-- Subject case and trailing period are warnings, not failures (the linter only
-  fails them under `--strict`).
-- Strips `Co-Authored-By: ...Claude...` and `Generated with Claude Code` lines;
-  preserves a human co-author trailer.
-- Skips linting for merge, revert, reapply, fixup, squash, and amend messages.
-- `git commit --no-verify` bypasses the hook for one commit.

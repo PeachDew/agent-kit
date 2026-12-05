@@ -70,6 +70,7 @@ GIT_INIT = (
     'git config user.name "Eval"\n'
     'git config user.email "eval@example.com"\n'
     "rm -f .git/hooks/commit-msg\n"
+    "mkdir -p .git/info\n"
     "echo AGENTS.md >> .git/info/exclude\n"
     "echo CLAUDE.md >> .git/info/exclude\n"
 )
