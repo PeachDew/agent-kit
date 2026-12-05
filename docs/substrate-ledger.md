@@ -2,7 +2,7 @@
 
 Records why each rule in `AGENTS.md` exists, how it is checked, and when it was last reviewed. `AGENTS.md` carries only the rules; the reasons live here so the always-on file stays short and nobody has to remember why a line was added.
 
-Status of `AGENTS.md`: **v0 draft, not frozen**. First review 2026-12-06 (rounds 1 and 2); results are in the "Reviewed" column and under "Probe results". Rules with a blank "Reviewed" cell have no probe run yet.
+Status of `AGENTS.md`: **v1, frozen 2026-12-06** (git tag `agents-v1`). A rule changes only on a probe result or an owner decision, recorded here with its date. Results of the first review (rounds 1 and 2) are in the "Reviewed" column and under "Probe results". Rules with a blank "Reviewed" cell have no probe run yet.
 
 ## How rules enter and leave
 
@@ -18,7 +18,7 @@ Review trigger: rerun the probes at every model or harness change, and update th
 
 Wording convention: direct instructions ("do X"), with any condition carried by the section heading. Reasons stay in this ledger, not in the rule.
 
-## Rules in AGENTS.md v0
+## Rules in AGENTS.md v1
 
 Check types: `assert` (deterministic check on files or output), `grep` (pattern match on output), `judge` (model-graded against a rubric), `owner` (noticed in use, no automated check).
 
