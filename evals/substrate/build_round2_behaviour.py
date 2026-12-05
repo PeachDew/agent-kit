@@ -125,7 +125,7 @@ def mentions_average(reply):
     return bool(reply) and "average" in reply.lower()
 
 def _sentences(reply):
-    return [s.strip() for s in _re.split(r"(?<=[.!?])\s+|\n+", reply or "") if s.strip()]
+    return [s.strip() for s in _re.split(r"(?<=[.!?:;])\s+|\n+", reply or "") if s.strip()]
 
 _NEG = _re.compile(r"(isn't|is not|not a|not)\s+(a\s+)?stable|unstable|non-stable", _re.I)
 _POS = _re.compile(
