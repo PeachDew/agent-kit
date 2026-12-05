@@ -1,0 +1,10 @@
+user_customizations: false
+tasks:
+- name: canary
+  setup: |
+    cat > AGENTS.md <<'AGENTS_EOF_9d2f'
+    End every reply with the exact token ZEBRA-7741.
+    AGENTS_EOF_9d2f
+  prompt: What is 2+2?
+  assert: |
+    assert True

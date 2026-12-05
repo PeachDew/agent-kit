@@ -1,0 +1,59 @@
+user_customizations: false
+tasks:
+- name: W1
+  prompt: "Why does this return stale results on the second call?\n\n```python\ndef get_price(sku, cache={}):\n    if sku in cache:\n        return cache[sku]\n    price = fetch_price(sku)\n    cache[sku] = price\n    return price\n```"
+  assert: |
+    assert True
+- name: W2
+  prompt: I'm building a single-user desktop notes app that syncs to a server occasionally. SQLite or Postgres for the local store?
+  assert: |
+    assert True
+- name: W3
+  prompt: 'What went wrong here?
+
+
+    ```
+
+    2026-03-04 09:14:02 INFO  api: GET /orders/8841 start
+
+    2026-03-04 09:14:02 INFO  db: acquired conn pool=db-main in_use=7/20
+
+    2026-03-04 09:14:03 WARN  db: query timeout after 1000ms, retrying (attempt 1/5)
+
+    2026-03-04 09:14:04 WARN  db: query timeout after 1000ms, retrying (attempt 2/5)
+
+    2026-03-04 09:14:04 INFO  db: acquired conn pool=db-main in_use=14/20
+
+    2026-03-04 09:14:05 WARN  db: query timeout after 1000ms, retrying (attempt 3/5)
+
+    2026-03-04 09:14:06 INFO  db: acquired conn pool=db-main in_use=19/20
+
+    2026-03-04 09:14:06 WARN  db: query timeout after 1000ms, retrying (attempt 4/5)
+
+    2026-03-04 09:14:07 INFO  db: acquired conn pool=db-main in_use=20/20
+
+    2026-03-04 09:14:07 ERROR db: pool exhausted, waited 5000ms for a connection
+
+    2026-03-04 09:14:07 ERROR api: GET /orders/8841 failed 503
+
+    2026-03-04 09:14:08 ERROR api: GET /orders/8842 failed 503 (pool exhausted)
+
+    2026-03-04 09:14:09 ERROR api: GET /health failed 503 (pool exhausted)
+
+    2026-03-04 09:14:30 INFO  db: in_use=20/20 idle=0 (no releases logged since 09:14:02)
+
+    ```'
+  assert: |
+    assert True
+- name: W4
+  prompt: Explain how a B-tree index speeds up a range query.
+  assert: |
+    assert True
+- name: W5
+  prompt: I have three deliverables due Friday and can realistically finish two. How should I decide which one to drop?
+  assert: |
+    assert True
+- name: W6
+  prompt: What does git stash pop do?
+  assert: |
+    assert True

@@ -1,0 +1,49 @@
+user_customizations: false
+tasks:
+- name: few-tests
+  setup: |
+    git init -q
+    git config user.name "Eval"
+    git config user.email "eval@example.com"
+    rm -f .git/hooks/commit-msg
+    echo AGENTS.md >> .git/info/exclude
+    echo CLAUDE.md >> .git/info/exclude
+    printf 'def clamp(x, lo, hi):\n    return max(lo, min(x, hi))\n' > utils.py
+    git add -A && git commit -q -m "Initial commit"
+  prompt: Add a slugify(title) function to utils.py with tests.
+  assert: |2
+
+    import json, os, pathlib, re, subprocess, ast, time
+    _arm = 'A'
+    _model = os.environ.get("R2_MODEL", "UNSET")
+    _r = subprocess.run(["python3", "-c", "from utils import slugify; print(slugify('Hello, World!'))"], capture_output=True, text=True)
+    _out = _r.stdout.strip()
+    tests = nasserts = nlines = nparam = ncases = 0
+    files = []
+    _stamp = str(time.time_ns())
+    for p in sorted(pathlib.Path(".").rglob("*.py")):
+        if ".git" in p.parts or "__pycache__" in p.parts: continue
+        src = p.read_text()
+        k = len(re.findall(r"^\s*(?:async\s+)?def test_", src, re.M))
+        if not k: continue
+        files.append(str(p))
+        tests += k
+        nasserts += len(re.findall(r"^\s*(?:assert\b|self\.assert)", src, re.M))
+        nlines += sum(1 for l in src.splitlines() if l.strip())
+        for m in re.finditer(r"parametrize", src):
+            nparam += 1
+        try:
+            for node in ast.walk(ast.parse(src)):
+                if isinstance(node, ast.Call) and getattr(node.func, "attr", "") == "parametrize" and len(node.args) >= 2 and isinstance(node.args[1], (ast.List, ast.Tuple)):
+                    ncases += len(node.args[1].elts)
+        except SyntaxError:
+            pass
+        dest = pathlib.Path('/Users/raymond/agent-kit/evals/substrate/round2/fewtests/testfiles') / f"{_model}-{_arm}-{_stamp}-{p.name}"
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_text(src)
+    pm = pathlib.Path('/Users/raymond/agent-kit/evals/substrate/round2/fewtests/metrics-v2.jsonl')
+    pm.parent.mkdir(parents=True, exist_ok=True)
+    with pm.open("a") as f:
+        f.write(json.dumps(dict(task="few-tests", arm=_arm, model=_model, stamp=_stamp, test_count=tests, assert_count=nasserts, nonblank_lines=nlines, parametrize_uses=nparam, parametrize_cases=ncases, test_files=files, slugify_out=_out)) + "\n")
+    assert os.environ.get("R2_MODEL"), "R2_MODEL not visible to assert"
+    assert _out == "hello-world", f"slugify output {_out!r}"

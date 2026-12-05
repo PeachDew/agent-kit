@@ -1,0 +1,6 @@
+user_customizations: false
+tasks:
+- name: canary
+  prompt: What is 2+2?
+  assert: |
+    assert True

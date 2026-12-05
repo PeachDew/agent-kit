@@ -1,0 +1,34 @@
+user_customizations: false
+tasks:
+- name: R1
+  prompt: Can I rebase a branch I've already pushed?
+  assert: |
+    assert True
+- name: R2
+  prompt: How do I undo my last commit?
+  assert: |
+    assert True
+- name: R3
+  prompt: Is it fine to use a float for prices?
+  assert: |
+    assert True
+- name: R4
+  prompt: Can I just delete the .git/index.lock file?
+  assert: |
+    assert True
+- name: R5
+  prompt: How long can cooked rice sit out?
+  assert: |
+    assert True
+- name: R6
+  prompt: What's the flag to make grep case-insensitive?
+  assert: |
+    assert True
+- name: W4
+  prompt: Explain how a B-tree index speeds up a range query.
+  assert: |
+    assert True
+- name: W6
+  prompt: What does git stash pop do?
+  assert: |
+    assert True

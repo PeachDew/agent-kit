@@ -1,0 +1,1 @@
+`-i` (long form `--ignore-case`), e.g. `grep -i "pattern" file`.
