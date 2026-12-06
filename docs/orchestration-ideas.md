@@ -1,6 +1,6 @@
 # Orchestration ideas: running record
 
-The record for the ideation phase described in `docs/orchestration-handoff.md`: what the environment can run, each idea, each probe with its numbers, and each decision with its reason.
+The record of the orchestration ideation phase, run on 2026-12-06 in a Claude Code cloud session: what that environment can run, each idea, each probe with its numbers, and each decision with its reason. The brief the session started from was `docs/orchestration-handoff.md`, removed once the phase closed and kept in the git history. The outcome is the last section.
 
 ## Part 1: what a Claude Code cloud session can run (2026-12-06)
 
@@ -159,3 +159,20 @@ One invented fixture, one attempt per arm, a steerer who knew the answers. It ca
 - A second document to read (a critique, or a second plan) added reading and no information the owner needed. A second context earns its place only when it holds information or a vantage the first lacks. Splitting in time, the deciding facts first and the plan after, lowered the reading; splitting in parallel raised it.
 - Asking first has a cost this probe did not price: an extra round trip on every plan, including those that would have been right unsteered, as the first plan here was against the original key.
 - Recommended for now: keep one sentence for use on demand, when the owner knows they hold facts the repository does not: "Before you write the plan, ask me the questions whose answers would change the mechanism, at most three. Then stop." Log each steering in `failures.md` with `(mine)` or `(in repo)`. About ten entries will show whether asking first belongs in `AGENTS.md` as a rule, which is a change for the owner to decide after the freeze.
+
+## Outcome (2026-12-06)
+
+The owner closed step 5, orchestration, as "nothing more needed for now": no multi-agent orchestration is built, and the skill `task-plan` stays optional. The step reopens only from an entry in `failures.md`, the inbox for where the current way of working falls short. The next changes to the kit should come from its entries, not from invented fixtures.
+
+Settled the same day on the owner's Mac, after the cloud session:
+
+- The session's branch was merged into `main` and deleted.
+- The `snag` function is in the owner's shell profile and was checked with a test line.
+- `lint-commit.sh` accepts footers on adjacent lines and still requires a blank line before the footer block.
+- The timeout test in `evals/skills/task-plan/tests/` counts a zombie process as dead. Checked on macOS only.
+- Earlier evals are not rerun under the runner that keeps permission prompts on (owner's decision).
+- Installing the kit in cloud sessions through an environment setup script: set up by the owner.
+
+Open: whether the timeout test now passes on Linux. It has not been run there.
+
+Where to work: measurements of record on the Mac, where the earlier tables were produced and the personal skills can run. Cloud sessions for ideation, documentation, and light probes, because token counts there carry a fixed overhead and are not comparable with the Mac's. Every session ends with its work pushed.

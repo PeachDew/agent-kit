@@ -128,5 +128,5 @@ This step has not been run yet. The earlier evals were built on a tool (caliper)
 | `evals/substrate/probes.md` | The tests for `AGENTS.md`: task, rule tested, pass condition |
 | `docs/history.md` | How the kit was built, the method for testing a skill, and what was learned about orchestration |
 | `docs/substrate-triage.md` | How the earlier `CLAUDE.md` was reduced to `AGENTS.md` |
-| `docs/orchestration-ideas.md`, `docs/orchestration-handoff.md` | The record of the orchestration work, closed on 2026-12-06 |
+| `docs/orchestration-ideas.md` | The record of the orchestration work, closed on 2026-12-06, with its outcome at the end |
 | `docs/research/` | Research notes supplied by the owner, kept as received |
