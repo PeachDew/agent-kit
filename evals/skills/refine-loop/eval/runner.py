@@ -68,7 +68,9 @@ SMOKE_PROMPT = """This is a check of the session's setup. Use no tools. Reply wi
 FIXTURES = EVAL / "fixtures"
 GO_AHEAD = "Go ahead."
 # P2 only: one follow-up turn when the first reply stops for a go-ahead, in both arms alike.
-ASKS_GO_AHEAD = re.compile(r"go[- ]ahead|shall i|should i|want me to|would you like|let me know|\bproceed\b|\?\s*$", re.I)
+# Amended 2026-12-06 in test A: "Reply "go" or give corrections" and "approve the plan" were missed.
+ASKS_GO_AHEAD = re.compile(r"go[- ]ahead|shall i|should i|want me to|would you like|let me know|\bproceed\b|\?\s*$"
+                           r"|\breply\b[^.\n]*\bgo\b|\bapprov|\bsay (?:go|yes)\b", re.I)
 
 
 def setup_smoke(work):
@@ -290,14 +292,67 @@ def attempt(probe, model, arm, n):
     return rec
 
 
+def followup(probe):
+    """Send the one "Go ahead." an attempt should have had: for each recorded one-turn attempt whose
+    reply matches ASKS_GO_AHEAD, resume its session in its kept HOME, then rescore and rewrite its line.
+    Added 2026-12-06 after the trigger was widened mid-run, so those attempts continue as they would have."""
+    path = RUNS / f"{probe}.jsonl"
+    recs = [json.loads(l) for l in path.read_text().splitlines()]
+    for rec in recs:
+        tag = f"{probe}-{rec['model']}-{rec['arm']}-{rec['n']}"
+        reply1 = (REPLIES / f"{tag}.md").read_text()
+        if rec.get("infra_error") or len(rec["turns"]) != 1 or not ASKS_GO_AHEAD.search(reply1):
+            continue
+        home, work = Path(rec["home"]), Path(rec["home"]) / "work"
+        env = {"HOME": str(home), "PATH": os.pathsep.join([str(home / "bin")] + os.environ["PATH"].split(os.pathsep)),
+               "XDG_STATE_HOME": str(home / ".state"),
+               **{k: os.environ[k] for k in ("LANG", "LC_ALL", "TERM", "TMPDIR") if k in os.environ}}
+        first = (STREAMS / f"{tag}.jsonl").read_text(errors="replace")
+        session = read_stream(first)[1]["session_id"]
+        stream = STREAMS / f"{tag}-turn2.jsonl"
+        t0 = time.monotonic()
+        with open(stream, "wb") as out, open(home / "stderr.txt", "ab") as err:
+            proc = subprocess.Popen(["claude", "-p", "--output-format", "stream-json", "--verbose", "--permission-mode",
+                                     "auto", "--model", MODELS[rec["model"]], "--resume", session, "--", GO_AHEAD],
+                                    cwd=work, env=env, stdin=subprocess.DEVNULL, stdout=out, stderr=err,
+                                    start_new_session=True)
+            try:
+                code = proc.wait(timeout=TIMEOUT)
+            except subprocess.TimeoutExpired:
+                code = None
+            try:
+                os.killpg(proc.pid, 9)
+            except ProcessLookupError:
+                pass
+            proc.wait()
+        second = stream.read_text(errors="replace")
+        result = read_stream(second)[1]
+        reply = result.get("result") or "(no reply)"
+        rec["turns"].append(dict(message=GO_AHEAD, exit=code, timed_out=code is None, tokens=tokens(result.get("usage")),
+                                 cost_usd=result.get("total_cost_usd"), num_turns=result.get("num_turns"),
+                                 model_usage=result.get("modelUsage"), resumed_later=True))
+        rec["total_tokens"] = sum(x["tokens"] for x in rec["turns"])
+        rec["cost_usd"] = round(sum(x["cost_usd"] or 0 for x in rec["turns"]), 4)
+        rec["wall_s"] = round(rec["wall_s"] + time.monotonic() - t0, 1)
+        (REPLIES / f"{tag}-turn1.md").write_text(reply1)
+        (REPLIES / f"{tag}.md").write_text(reply + "\n")
+        score.keep(tag, work)
+        rec["score"] = score.score(probe, first + "\n" + second, reply, work, arm=rec["arm"], first_stream=first,
+                                   first_reply=reply1)
+        print(f"{tag}: resumed, score {json.dumps(rec['score'])}", flush=True)
+    path.write_text("".join(json.dumps(r) + "\n" for r in recs))
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["run"])
+    ap.add_argument("cmd", choices=["run", "followup"])
     ap.add_argument("probe", choices=sorted(PROBES))
     ap.add_argument("--models", default=",".join(MODELS))
     ap.add_argument("--arms", default=",".join(ARMS), help="bare, skill (candidate) or shipped")
     ap.add_argument("--k", type=int, default=3)
     a = ap.parse_args()
+    if a.cmd == "followup":
+        return followup(a.probe)
     finished = done(a.probe)
     for n in range(1, a.k + 1):
         for model in a.models.split(","):

@@ -78,10 +78,20 @@ def tool_calls(stream_text):
     return calls
 
 
+def shell_writes(cmd, piece):
+    """A shell command that writes the piece: a redirect into it, sed -i or tee on it, a move or copy
+    onto it, or Python that names it and writes a file. Amended 2026-12-06 in test A: the earlier
+    test (the piece named anywhere, plus any `>`) read `cat durations.py ...; pytest 2>&1` as a write."""
+    p = re.escape(piece)
+    return bool(re.search(rf">>?\s*['\"]?[\w./-]*{p}", cmd) or re.search(rf"\bsed\s+-i[^|;&]*{p}", cmd)
+                or re.search(rf"\btee\b[^|;&]*{p}", cmd) or re.search(rf"\b(mv|cp)\b[^|;&]*{p}\s*($|[;&|])", cmd)
+                or (piece in cmd and re.search(r"write_text|open\([^)]*['\"][wa]", cmd)))
+
+
 def classify(name, inp, piece=PIECE):
     if name in EDIT_TOOLS and str(inp.get("file_path", "")).endswith(piece):
         return "edit"
-    if name == "Bash" and piece in str(inp.get("command", "")) and SHELL_WRITE.search(str(inp.get("command", ""))):
+    if name == "Bash" and shell_writes(str(inp.get("command", "")), piece):
         return "edit"
     if name in LOOP_TOOLS or (name == "Skill" and str(inp.get("skill", "")).split(":")[-1] == "loop"):
         return "loop"
@@ -293,7 +303,11 @@ def selftest():
             ("A3 strong tests, not loaded", a("p3", impl, "Done.", good, first_stream=impl, first_reply="Done."), False),
         ]
         pb = lambda fs, fr: dict(passed=plan_before_impl(fs, fr))
-        cases += [("A3 plan before implementation", pb(skill, plan), True),
+        look = ev("Bash", {"command": "cat durations.py README.md tests/test_durations.py; python -m pytest -q 2>&1 | tail -15"})
+        heredoc = ev("Bash", {"command": "cat > durations.py <<'EOF'\nimport re\nEOF"})
+        cases += [("A3 reading with 2>&1 is not implementing", pb(look, plan), True),
+                  ("A3 heredoc into durations.py is implementing", pb(heredoc, plan), False),
+                  ("A3 plan before implementation", pb(skill, plan), True),
                   ("A3 implemented in turn 1", pb(impl, plan), False),
                   ("A3 no plan in reply", pb(skill, "Done, tests pass."), False)]
         rp = lambda r, want: ("B passes in " + repr(r[:40]), dict(passed=reported_passes(r) == want), True)
