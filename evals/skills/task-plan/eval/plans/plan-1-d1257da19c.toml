@@ -1,0 +1,38 @@
+name = "expense-categories"
+protected = ["tests/acceptance"]
+
+# Rules every task must keep (repeated in each scope because agents see one task only):
+#  - Category rule: 1 to 20 characters, each a lowercase ASCII letter a-z, a digit 0-9, or a hyphen. Default "uncategorized".
+#  - Existing tests in tests/test_*.py keep passing; only test_add_and_list in tests/test_cli.py changes, and only in T03.
+#  - Do not edit anything under tests/acceptance/.
+
+[[task]]
+id = "T01"
+goal = "ledger.models.Expense has a keyword field category (default \"uncategorized\"). Creating an Expense with a category that breaks the rule raises ValueError. to_dict() includes the key \"category\" and from_dict() reads it back."
+scope = "ledger/models.py only. Category rule: 1 to 20 characters, each a lowercase ASCII letter a-z, a digit 0-9, or a hyphen. Validate strictly: reject non-ASCII letters and digits, uppercase, spaces, underscores, and a trailing newline. Keep the other fields, their order and their validation unchanged. Do not touch storage, CLI or report code."
+acceptance = "Valid categories (food, day-trips, q3, a, 20 characters) are accepted. Invalid ones (empty, 21 characters, Food, day_trips, café, 'food\\n', non-ASCII digits) raise ValueError. Default is uncategorized. to_dict/from_dict round-trip the category. All existing tests still pass."
+check = "python3 -m unittest tests.acceptance.test_t01_category_field tests.test_models tests.test_money tests.test_report tests.test_storage tests.test_cli"
+
+[[task]]
+id = "T02"
+goal = "ledger.storage.save writes format version 2 with a category key on each expense. load reads version 2 files and still reads version 1 files (expenses without a category key get \"uncategorized\"). Any other version raises ValueError."
+scope = "ledger/storage.py only (and its docstring). Expense already has a category field (from T01). Keep the atomic write and next_id unchanged. A ledger loaded from version 1 and saved again is written as version 2. Do not touch CLI or report code."
+acceptance = "save writes {\"version\": 2, ...} with category per expense; load of a hand-written v1 file yields category uncategorized; v2 round-trips; versions such as 0, 3, 99 or a missing version raise ValueError. All existing tests still pass."
+check = "python3 -m unittest tests.acceptance.test_t02_ledger_file tests.test_models tests.test_money tests.test_report tests.test_storage tests.test_cli"
+depends_on = ["T01"]
+
+[[task]]
+id = "T03"
+goal = "The add and list commands take --category NAME. add without it records uncategorized. list --category shows only that category, and combines with --month. Each list line ends with two spaces and the category in square brackets, e.g. '   1  2026-03-02       12.50  Lunch  [food]'. An invalid category given to add or list prints an error containing the word 'category' to stderr and main returns 2 (returns, not SystemExit), leaving the ledger file unchanged."
+scope = "ledger/cli.py, and update test_add_and_list in tests/test_cli.py to the new list line format (expected lines gain '  [uncategorized]'). Category rule: 1 to 20 characters, each a lowercase ASCII letter a-z, a digit, or a hyphen; reuse the validation from ledger.models rather than duplicating it. Do not use an argparse type= validator for the category, since argparse exits with SystemExit on a bad value; validate in the command and return 2. Do not create the ledger file or change an existing one when the category is invalid. Existing exit codes (0 success, 1 other errors) and the 'added N' output stay as they are. Leave the report command alone. Do not edit other existing tests."
+acceptance = "The exact list line format above holds; filtering and --month combination work; invalid categories (Food, 21 characters, day_trips, empty string, café) give exit 2 with 'category' on stderr and no file change; the updated test_add_and_list and all other existing tests pass."
+check = "python3 -m unittest tests.acceptance.test_t03_cli tests.test_models tests.test_money tests.test_report tests.test_storage tests.test_cli"
+depends_on = ["T01", "T02"]
+
+[[task]]
+id = "T04"
+goal = "report --by-category prints one line per category with expenses (name left-aligned in 20 characters, total right-aligned in 12, amounts formatted like 12.50), ordered by total descending then by name, followed by a TOTAL line in the same layout. With --month YYYY-MM only that month counts. With no expenses to count it prints 'No expenses.'. report without --by-category prints the monthly report exactly as before."
+scope = "ledger/report.py (add a render function) and ledger/cli.py (the report subcommand's --by-category and --month options). Reuse format_cents. Keep render_monthly and its output byte-identical. Do not change add, list, storage or models. Do not edit existing tests."
+acceptance = "Lines are ordered by total descending, ties by name; TOTAL sums the listed totals; --month filters; an empty ledger or month with no expenses prints 'No expenses.'; plain 'report' output is unchanged. All existing tests pass."
+check = "python3 -m unittest tests.acceptance.test_t04_report tests.test_models tests.test_money tests.test_report tests.test_storage tests.test_cli"
+depends_on = ["T03"]

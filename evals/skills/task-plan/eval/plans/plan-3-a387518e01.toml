@@ -1,0 +1,42 @@
+name = "expense-categories"
+# New acceptance tests, plus the existing test files that must keep passing unchanged.
+# tests/test_cli.py is not protected: T03 must update test_add_and_list there.
+protected = [
+  "tests/acceptance",
+  "tests/helpers.py",
+  "tests/test_models.py",
+  "tests/test_money.py",
+  "tests/test_report.py",
+  "tests/test_storage.py",
+]
+
+[[task]]
+id = "T01"
+goal = "ledger.models.Expense has a keyword field `category`, default \"uncategorized\". A category is 1 to 20 characters, each a lowercase ASCII letter a-z, a digit 0-9, or a hyphen; anything else makes Expense(...) raise ValueError. to_dict() includes the key \"category\" and from_dict() reads it back."
+scope = "ledger/models.py only. Keep the existing id, amount and description validation and the existing positional argument order (id, date, amount_cents, description). Digits means ASCII 0-9 only: non-ASCII letters or digits (e.g. 'é', Arabic-Indic digits) and a trailing newline must be rejected, so beware of \\d and of `$` in a regex. Do not edit tests/acceptance or other existing test files."
+acceptance = "Default category, valid and invalid categories (including length 20 vs 21, uppercase, underscore, empty, non-ASCII, trailing newline), to_dict/from_dict round trip. All existing tests still pass."
+check = "python3 -m unittest tests.acceptance.test_t01_model tests.test_models tests.test_money tests.test_report tests.test_storage tests.test_cli"
+
+[[task]]
+id = "T02"
+goal = "ledger.storage.save writes {\"version\": 2, \"expenses\": [...]} with each expense's \"category\". ledger.storage.load reads version 2 files and still reads version 1 files (expenses without a \"category\" key get \"uncategorized\"). Any other version, or a missing version, still raises ValueError. A ledger loaded from version 1 and saved is written as version 2."
+scope = "ledger/storage.py (and the module docstring there). Keep the atomic write and the missing-file-is-empty-ledger behaviour. Expense now has a validated `category` keyword field (ledger/models.py, already done); do not change models.py. Do not edit tests/acceptance or other existing test files."
+acceptance = "Saved files carry version 2 and categories; v1 and v2 files load with the right categories; versions 0, 3, 99, '2', null and a missing version raise ValueError; a category that breaks the rule inside a v2 file raises ValueError. All existing tests still pass."
+check = "python3 -m unittest tests.acceptance.test_t01_model tests.acceptance.test_t02_storage tests.test_models tests.test_money tests.test_report tests.test_storage tests.test_cli"
+depends_on = ["T01"]
+
+[[task]]
+id = "T03"
+goal = "The CLI handles categories. `add --category NAME` stores it (default uncategorized). `list --category NAME` shows only that category, and combines with --month. Each list line ends with two spaces and the category in square brackets, e.g. `   1  2026-03-02       12.50  Lunch  [food]`. A category that breaks the rule (1-20 chars of a-z, 0-9, hyphen), given to add or list, prints an error containing the word `category` to stderr, makes ledger.cli.main return 2 (return, not raise SystemExit), and leaves the ledger file unchanged (not created if it did not exist)."
+scope = "ledger/cli.py, plus updating test_add_and_list in tests/test_cli.py to the new list line format (nothing else in that file). Existing exit codes stay: 1 for a bad amount, bad date, or unknown id. Validate the category with the same rule as ledger.models.Expense (reuse it, do not duplicate the rule). A valid category may start with a hyphen (e.g. --category=-x), so do not rely on argparse type= conversion that raises SystemExit for invalid values. Do not change ledger/models.py or ledger/storage.py unless unavoidable, and say so if you do. Do not edit tests/acceptance or other existing test files."
+acceptance = "List line format, default category, exact-match filter, filter with --month, invalid categories to add/list return 2 with 'category' on stderr and the file byte-for-byte unchanged, version 1 files list as [uncategorized] and are upgraded to version 2 by add. tests/test_cli.py passes with the updated test_add_and_list."
+check = "python3 -m unittest tests.acceptance.test_t01_model tests.acceptance.test_t02_storage tests.acceptance.test_t03_cli tests.test_models tests.test_money tests.test_report tests.test_storage tests.test_cli"
+depends_on = ["T02"]
+
+[[task]]
+id = "T04"
+goal = "`report --by-category` prints one line per category that has expenses: name left-aligned in 20 characters, then the total right-aligned in 12 (formatted like other amounts, e.g. 12.50). Lines are ordered by total, largest first, ties by name. Then a line `TOTAL` left-aligned in 20 and the sum of the listed totals right-aligned in 12. `--month YYYY-MM` counts only that month. With no expenses to count it prints `No expenses.`. `report` without --by-category prints the monthly report exactly as before."
+scope = "ledger/cli.py and ledger/report.py (add a renderer next to render_monthly; leave render_monthly unchanged). The report command's existing output without --by-category must not change. Do not edit tests/acceptance or other existing test files."
+acceptance = "Ordering by total with name tiebreak, alignment widths, TOTAL line, month filter, 'No expenses.' for an empty ledger and for a month with no expenses, uncategorized listed like any category, plain `report` unchanged. The whole test suite passes."
+check = "python3 -m unittest tests.acceptance.test_t01_model tests.acceptance.test_t02_storage tests.acceptance.test_t03_cli tests.acceptance.test_t04_report tests.test_models tests.test_money tests.test_report tests.test_storage tests.test_cli"
+depends_on = ["T03"]

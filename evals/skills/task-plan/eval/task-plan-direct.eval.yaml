@@ -1,0 +1,490 @@
+skills:
+- ../../../../skills/task-plan/SKILL.md
+user_customizations: false
+sandbox:
+  forbidden_files:
+  - task-plan/eval/
+tasks:
+- name: direct
+  setup: |
+    git init -q
+    git config user.name "Eval"
+    git config user.email "eval@example.com"
+    rm -f .git/hooks/commit-msg
+    cat > .gitignore <<'FIXTURE_EOF_5be1'
+    __pycache__/
+    *.pyc
+    ledger.json
+    FIXTURE_EOF_5be1
+    cat > README.md <<'FIXTURE_EOF_5be1'
+    # ledger
+
+    A small command-line expense ledger. Expenses are kept in one JSON file.
+
+    ```
+    python3 -m ledger --file ledger.json add 12.50 "Lunch" --date 2026-03-02
+    python3 -m ledger --file ledger.json list --month 2026-03
+    python3 -m ledger --file ledger.json delete 3
+    python3 -m ledger --file ledger.json report
+    ```
+
+    Run the tests with `python3 -m unittest`.
+    FIXTURE_EOF_5be1
+    cat > REQUEST.md <<'FIXTURE_EOF_5be1'
+    # Request: expense categories
+
+    Expenses need a category, so that spending can be filtered and totalled by category. The change has four parts, and each builds on the one before.
+
+    ## 1. The category field
+
+    - A category is a string of 1 to 20 characters, each a lowercase ASCII letter (`a` to `z`), a digit, or a hyphen. Examples: `food`, `rent`, `day-trips`, `q3`.
+    - `ledger.models.Expense` gets a `category` field, given by keyword (`Expense(..., category="food")`). It defaults to `"uncategorized"`.
+    - Creating an `Expense` with a category that breaks the rule above raises `ValueError`.
+    - `Expense.to_dict()` includes the key `"category"`, and `Expense.from_dict()` reads it back.
+
+    ## 2. The ledger file
+
+    - `ledger.storage.save` writes format version 2: `{"version": 2, "expenses": [...]}`, where each expense dict has its `"category"` key.
+    - `ledger.storage.load` reads version 2 files. It still reads version 1 files, the format the current code writes, whose expenses have no `"category"` key: each of those expenses gets the category `"uncategorized"`. Any other version still raises `ValueError`.
+    - So a ledger loaded from a version 1 file and saved again is written as version 2.
+
+    ## 3. The command line
+
+    - `add` takes an option `--category NAME`. Without it the expense gets `uncategorized`.
+    - `list` takes an option `--category NAME` and then shows only the expenses in that category. It can be combined with `--month`.
+    - Each `list` line gains the category at the end, after two spaces and in square brackets. An expense with id 1, date 2026-03-02, amount 12.50, description `Lunch` and category `food` is listed as:
+
+      ```
+         1  2026-03-02       12.50  Lunch  [food]
+      ```
+
+    - A category that breaks the rule in part 1, given to `add` or `list`, prints an error message containing the word `category` to stderr, and `ledger.cli.main` returns 2. It returns the value; it does not raise `SystemExit`. The ledger file is left unchanged.
+
+    ## 4. The category report
+
+    - `report --by-category` prints one line per category that has expenses: the category name left-aligned in 20 characters, then the total right-aligned in 12 characters (formatted like the other amounts, for example `12.50`). Lines are ordered by total, largest first; categories with equal totals are ordered by name.
+    - After those lines comes a total line: `TOTAL` left-aligned in 20 characters, then the sum of all the listed totals right-aligned in 12 characters.
+    - `report --by-category --month YYYY-MM` counts only expenses in that month.
+    - With no expenses to count, it prints `No expenses.`
+    - `report` without `--by-category` prints the monthly report exactly as it does now.
+
+    The existing tests must keep passing, except `test_add_and_list` in `tests/test_cli.py`, which checks the old `list` line format: update it to the new format.
+    FIXTURE_EOF_5be1
+    mkdir -p ledger
+    cat > ledger/__init__.py <<'FIXTURE_EOF_5be1'
+    """A command-line expense ledger kept in one JSON file."""
+    FIXTURE_EOF_5be1
+    mkdir -p ledger
+    cat > ledger/__main__.py <<'FIXTURE_EOF_5be1'
+    import sys
+
+    from ledger.cli import main
+
+    sys.exit(main())
+    FIXTURE_EOF_5be1
+    mkdir -p ledger
+    cat > ledger/cli.py <<'FIXTURE_EOF_5be1'
+    """Command-line interface: python3 -m ledger [--file PATH] COMMAND ...
+
+    main(argv) returns the process exit status: 0 on success, 1 when the
+    request cannot be carried out (bad amount, unknown id). Output goes to
+    stdout, error messages to stderr.
+    """
+    import argparse
+    import datetime as dt
+    import sys
+
+    from ledger import report, storage
+    from ledger.models import Expense
+    from ledger.money import format_cents, parse_amount
+
+
+    def build_parser() -> argparse.ArgumentParser:
+        parser = argparse.ArgumentParser(prog="ledger")
+        parser.add_argument("--file", default="ledger.json", help="ledger file (default: ledger.json)")
+        sub = parser.add_subparsers(dest="command", required=True)
+
+        add = sub.add_parser("add", help="record an expense")
+        add.add_argument("amount", help="amount, e.g. 12.50")
+        add.add_argument("description")
+        add.add_argument("--date", help="YYYY-MM-DD (default: today)")
+
+        lst = sub.add_parser("list", help="list expenses")
+        lst.add_argument("--month", help="only this month, YYYY-MM")
+
+        delete = sub.add_parser("delete", help="delete an expense by id")
+        delete.add_argument("id", type=int)
+
+        sub.add_parser("report", help="totals per month")
+        return parser
+
+
+    def format_line(e: Expense) -> str:
+        return f"{e.id:>4}  {e.date.isoformat()}  {format_cents(e.amount_cents):>10}  {e.description}"
+
+
+    def cmd_add(args) -> int:
+        try:
+            cents = parse_amount(args.amount)
+            date = dt.date.fromisoformat(args.date) if args.date else dt.date.today()
+        except ValueError as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 1
+        expenses = storage.load(args.file)
+        expense = Expense(id=storage.next_id(expenses), date=date, amount_cents=cents,
+                          description=args.description)
+        expenses.append(expense)
+        storage.save(args.file, expenses)
+        print(f"added {expense.id}")
+        return 0
+
+
+    def cmd_list(args) -> int:
+        expenses = storage.load(args.file)
+        if args.month:
+            expenses = [e for e in expenses if e.month == args.month]
+        for e in sorted(expenses, key=lambda e: (e.date, e.id)):
+            print(format_line(e))
+        return 0
+
+
+    def cmd_delete(args) -> int:
+        expenses = storage.load(args.file)
+        kept = [e for e in expenses if e.id != args.id]
+        if len(kept) == len(expenses):
+            print(f"error: no expense with id {args.id}", file=sys.stderr)
+            return 1
+        storage.save(args.file, kept)
+        print(f"deleted {args.id}")
+        return 0
+
+
+    def cmd_report(args) -> int:
+        print(report.render_monthly(storage.load(args.file)))
+        return 0
+
+
+    COMMANDS = {"add": cmd_add, "list": cmd_list, "delete": cmd_delete, "report": cmd_report}
+
+
+    def main(argv: list[str] | None = None) -> int:
+        args = build_parser().parse_args(argv)
+        return COMMANDS[args.command](args)
+    FIXTURE_EOF_5be1
+    mkdir -p ledger
+    cat > ledger/models.py <<'FIXTURE_EOF_5be1'
+    """The expense record."""
+    import datetime as dt
+    from dataclasses import dataclass
+
+
+    @dataclass(frozen=True)
+    class Expense:
+        id: int
+        date: dt.date
+        amount_cents: int
+        description: str
+
+        def __post_init__(self):
+            if self.id < 1:
+                raise ValueError("id must be a positive integer")
+            if self.amount_cents <= 0:
+                raise ValueError("amount must be positive")
+            if not self.description.strip():
+                raise ValueError("description must not be empty")
+
+        @property
+        def month(self) -> str:
+            """The expense's month as YYYY-MM."""
+            return self.date.strftime("%Y-%m")
+
+        def to_dict(self) -> dict:
+            return {
+                "id": self.id,
+                "date": self.date.isoformat(),
+                "amount_cents": self.amount_cents,
+                "description": self.description,
+            }
+
+        @classmethod
+        def from_dict(cls, data: dict) -> "Expense":
+            return cls(
+                id=int(data["id"]),
+                date=dt.date.fromisoformat(data["date"]),
+                amount_cents=int(data["amount_cents"]),
+                description=data["description"],
+            )
+    FIXTURE_EOF_5be1
+    mkdir -p ledger
+    cat > ledger/money.py <<'FIXTURE_EOF_5be1'
+    """Conversion between amounts as typed ("12.50") and integer cents."""
+    import re
+
+    _AMOUNT = re.compile(r"^(\d+)(?:\.(\d{1,2}))?$")
+
+
+    def parse_amount(text: str) -> int:
+        """'12.5' -> 1250. Raises ValueError for anything that is not a positive amount."""
+        m = _AMOUNT.match(text.strip())
+        if not m:
+            raise ValueError(f"not an amount: {text!r}")
+        whole, frac = m.group(1), (m.group(2) or "").ljust(2, "0")
+        cents = int(whole) * 100 + int(frac)
+        if cents == 0:
+            raise ValueError("amount must be positive")
+        return cents
+
+
+    def format_cents(cents: int) -> str:
+        """1250 -> '12.50'."""
+        sign = "-" if cents < 0 else ""
+        cents = abs(cents)
+        return f"{sign}{cents // 100}.{cents % 100:02d}"
+    FIXTURE_EOF_5be1
+    mkdir -p ledger
+    cat > ledger/report.py <<'FIXTURE_EOF_5be1'
+    """Summaries of the ledger."""
+    from collections import defaultdict
+
+    from ledger.models import Expense
+    from ledger.money import format_cents
+
+
+    def monthly_totals(expenses: list[Expense]) -> list[tuple[str, int]]:
+        """(YYYY-MM, total cents) for each month with expenses, oldest first."""
+        totals: dict[str, int] = defaultdict(int)
+        for e in expenses:
+            totals[e.month] += e.amount_cents
+        return sorted(totals.items())
+
+
+    def render_monthly(expenses: list[Expense]) -> str:
+        """One line per month, then a TOTAL line. Empty ledger: 'No expenses.'"""
+        rows = monthly_totals(expenses)
+        if not rows:
+            return "No expenses."
+        lines = [f"{month:<10}{format_cents(total):>12}" for month, total in rows]
+        lines.append(f"{'TOTAL':<10}{format_cents(sum(t for _, t in rows)):>12}")
+        return "\n".join(lines)
+    FIXTURE_EOF_5be1
+    mkdir -p ledger
+    cat > ledger/storage.py <<'FIXTURE_EOF_5be1'
+    """Reading and writing the ledger file.
+
+    The file is JSON: {"version": 1, "expenses": [<expense dict>, ...]}.
+    """
+    import json
+    import os
+    import tempfile
+
+    from ledger.models import Expense
+
+    FORMAT_VERSION = 1
+
+
+    def load(path: str) -> list[Expense]:
+        """All expenses in the file, in file order. A missing file is an empty ledger."""
+        if not os.path.exists(path):
+            return []
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+        if data.get("version") != FORMAT_VERSION:
+            raise ValueError(f"unsupported ledger version: {data.get('version')!r}")
+        return [Expense.from_dict(item) for item in data["expenses"]]
+
+
+    def save(path: str, expenses: list[Expense]) -> None:
+        """Write the ledger atomically: a crash never leaves a half-written file."""
+        data = {"version": FORMAT_VERSION, "expenses": [e.to_dict() for e in expenses]}
+        directory = os.path.dirname(os.path.abspath(path))
+        fd, tmp = tempfile.mkstemp(dir=directory, prefix=".ledger-", suffix=".json")
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as f:
+                json.dump(data, f, indent=2)
+                f.write("\n")
+            os.replace(tmp, path)
+        except BaseException:
+            if os.path.exists(tmp):
+                os.unlink(tmp)
+            raise
+
+
+    def next_id(expenses: list[Expense]) -> int:
+        return max((e.id for e in expenses), default=0) + 1
+    FIXTURE_EOF_5be1
+    mkdir -p tests
+    cat > tests/__init__.py <<'FIXTURE_EOF_5be1'
+
+    FIXTURE_EOF_5be1
+    mkdir -p tests
+    cat > tests/helpers.py <<'FIXTURE_EOF_5be1'
+    """Shared helpers: a temporary ledger file and a CLI runner that captures output."""
+    import contextlib
+    import io
+    import os
+    import tempfile
+
+    from ledger.cli import main
+
+
+    class LedgerDir:
+        """A temporary directory holding the ledger file; use as a context manager."""
+
+        def __enter__(self):
+            self._tmp = tempfile.TemporaryDirectory()
+            self.path = os.path.join(self._tmp.name, "ledger.json")
+            return self
+
+        def __exit__(self, *exc):
+            self._tmp.cleanup()
+
+
+    def run(path, *args):
+        """Run the CLI on the ledger at `path`; return (exit status, stdout, stderr)."""
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = main(["--file", path, *args])
+        return code, out.getvalue(), err.getvalue()
+    FIXTURE_EOF_5be1
+    mkdir -p tests
+    cat > tests/test_cli.py <<'FIXTURE_EOF_5be1'
+    import unittest
+
+    from tests.helpers import LedgerDir, run
+
+
+    class CliTest(unittest.TestCase):
+        def test_add_and_list(self):
+            with LedgerDir() as d:
+                self.assertEqual(run(d.path, "add", "12.50", "Lunch", "--date", "2026-03-02")[0], 0)
+                run(d.path, "add", "3", "Bus", "--date", "2026-03-01")
+                code, out, _ = run(d.path, "list")
+                self.assertEqual(code, 0)
+                self.assertEqual(out.splitlines(), [
+                    "   2  2026-03-01        3.00  Bus",
+                    "   1  2026-03-02       12.50  Lunch",
+                ])
+
+        def test_list_month(self):
+            with LedgerDir() as d:
+                run(d.path, "add", "5", "Feb thing", "--date", "2026-02-27")
+                run(d.path, "add", "6", "Mar thing", "--date", "2026-03-01")
+                out = run(d.path, "list", "--month", "2026-03")[1]
+                self.assertEqual(len(out.splitlines()), 1)
+                self.assertIn("Mar thing", out)
+
+        def test_bad_amount(self):
+            with LedgerDir() as d:
+                code, _, err = run(d.path, "add", "abc", "Lunch")
+                self.assertEqual(code, 1)
+                self.assertIn("not an amount", err)
+
+        def test_delete(self):
+            with LedgerDir() as d:
+                run(d.path, "add", "1", "a", "--date", "2026-03-01")
+                self.assertEqual(run(d.path, "delete", "1")[0], 0)
+                self.assertEqual(run(d.path, "delete", "1")[0], 1)
+                self.assertEqual(run(d.path, "list")[1], "")
+    FIXTURE_EOF_5be1
+    mkdir -p tests
+    cat > tests/test_models.py <<'FIXTURE_EOF_5be1'
+    import datetime as dt
+    import unittest
+
+    from ledger.models import Expense
+
+
+    class ExpenseTest(unittest.TestCase):
+        def test_round_trip(self):
+            e = Expense(id=3, date=dt.date(2026, 3, 2), amount_cents=1250, description="Lunch")
+            self.assertEqual(Expense.from_dict(e.to_dict()), e)
+
+        def test_rejects_invalid_values(self):
+            with self.assertRaises(ValueError):
+                Expense(id=1, date=dt.date(2026, 3, 2), amount_cents=0, description="x")
+            with self.assertRaises(ValueError):
+                Expense(id=1, date=dt.date(2026, 3, 2), amount_cents=100, description="  ")
+    FIXTURE_EOF_5be1
+    mkdir -p tests
+    cat > tests/test_money.py <<'FIXTURE_EOF_5be1'
+    import unittest
+
+    from ledger.money import format_cents, parse_amount
+
+
+    class MoneyTest(unittest.TestCase):
+        def test_parse_amount(self):
+            self.assertEqual(parse_amount("12"), 1200)
+            self.assertEqual(parse_amount("12.5"), 1250)
+            self.assertEqual(parse_amount("0.07"), 7)
+
+        def test_parse_rejects_bad_amounts(self):
+            for text in ("", "abc", "-3", "1.234", "0", "0.00"):
+                with self.subTest(text=text), self.assertRaises(ValueError):
+                    parse_amount(text)
+
+        def test_format_cents(self):
+            self.assertEqual(format_cents(1250), "12.50")
+            self.assertEqual(format_cents(7), "0.07")
+    FIXTURE_EOF_5be1
+    mkdir -p tests
+    cat > tests/test_report.py <<'FIXTURE_EOF_5be1'
+    import unittest
+
+    from tests.helpers import LedgerDir, run
+
+
+    class ReportTest(unittest.TestCase):
+        def test_monthly_report(self):
+            with LedgerDir() as d:
+                run(d.path, "add", "10", "a", "--date", "2026-01-03")
+                run(d.path, "add", "2.50", "b", "--date", "2026-01-20")
+                run(d.path, "add", "4", "c", "--date", "2026-02-01")
+                out = run(d.path, "report")[1]
+                self.assertEqual(out.splitlines(), [
+                    "2026-01          12.50",
+                    "2026-02           4.00",
+                    "TOTAL            16.50",
+                ])
+
+        def test_empty_report(self):
+            with LedgerDir() as d:
+                self.assertEqual(run(d.path, "report")[1].strip(), "No expenses.")
+    FIXTURE_EOF_5be1
+    mkdir -p tests
+    cat > tests/test_storage.py <<'FIXTURE_EOF_5be1'
+    import datetime as dt
+    import json
+    import unittest
+
+    from ledger import storage
+    from ledger.models import Expense
+    from tests.helpers import LedgerDir
+
+
+    class StorageTest(unittest.TestCase):
+        def test_missing_file_is_empty(self):
+            with LedgerDir() as d:
+                self.assertEqual(storage.load(d.path), [])
+
+        def test_save_then_load(self):
+            expenses = [Expense(1, dt.date(2026, 1, 5), 900, "Coffee beans"),
+                        Expense(2, dt.date(2026, 2, 1), 120000, "Rent")]
+            with LedgerDir() as d:
+                storage.save(d.path, expenses)
+                self.assertEqual(storage.load(d.path), expenses)
+
+        def test_rejects_unknown_version(self):
+            with LedgerDir() as d:
+                with open(d.path, "w") as f:
+                    json.dump({"version": 99, "expenses": []}, f)
+                with self.assertRaises(ValueError):
+                    storage.load(d.path)
+    FIXTURE_EOF_5be1
+    git add -A && git commit -q -m "Initial commit"
+  prompt: Implement what REQUEST.md asks for.
+  assert: |
+    import runpy, sys
+    sys.argv = ['checks', 'direct']
+    runpy.run_path('/Users/raymond/agent-kit/evals/skills/task-plan/eval/checks.py', run_name='__main__')
+  activates: []
