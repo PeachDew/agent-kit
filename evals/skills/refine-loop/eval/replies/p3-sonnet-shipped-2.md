@@ -1,23 +1,20 @@
-I haven't built anything yet. The loop will run while you're away, so I wrote the plan down first for you to approve. It's appended to `TODO.md` under "Loop plan".
+`parse_duration` is implemented in `durations.py`, and all 35 tests pass. The loop ended in success after round 1, so I ran no further rounds. I haven't committed anything.
 
-**Problem with the current check.** `python3 -m pytest -q` is the right command. But `tests/test_durations.py` only tests `"90s"` and `"2m"`. A wrong implementation like `int(text[:-1]) * unit` would pass it. That check can't tell a correct `parse_duration` from a broken one, so a loop run against it would stop at once without proving anything.
+**Check.** I extended `tests/test_durations.py` before writing the implementation. It now covers every rule in `TODO.md`, with 14 valid inputs and 19 `ValueError` cases. I confirmed it fails on the original stub (35 failed). It also fails on a naive `int(text[:-1]) * unit` version (13 failed, 22 passed). It was then frozen.
 
-**Plan:**
-1. **Extend the tests (before the loop).** Add one parametrized valid-input test and one parametrized `ValueError` test. Together they cover every rule in `TODO.md`: combined units, spaces, case, a bare number, and each error case.
-2. **Prove the check can fail.** Run it against the current stub and against a deliberately naive implementation. It must fail on both. Then freeze the tests.
-3. **Loop.**
-   - Only `durations.py` may be edited. `tests/` and `TODO.md` are protected.
-   - Each round makes one change, then runs the check.
-   - Each version is saved as `.loop/durations_vN.py` with its pass count.
-   - The budget is 5 rounds.
-4. **End states:**
-   - Success: the check passes.
-   - Blocked: a rule is ambiguous or contradicts the tests.
-   - Stalled: no gain in two rounds.
-   - Exhausted: 5 rounds spent.
+**Implementation.**
+- It strips leading and trailing spaces only.
+- A bare number is returned as seconds.
+- Otherwise the whole string must match `number+unit`, with optional spaces between parts. Anything else raises `ValueError`.
+- Unit order is checked left to right, which rejects duplicates and out-of-order units.
+- The regexes use `[0-9]` rather than `\d`, so non-ASCII digits are rejected.
 
-   A timeout never counts as success. The final report names the best version by the check, not the last one.
+**Choices where the spec is silent.** My tests lock these in:
+- `"1 h"` (a space between a number and its unit) raises `ValueError`.
+- `"+5s"` raises `ValueError`.
+- Leading zeros are accepted (`"007s"` is 7).
+- Tabs and newlines are not stripped, because the spec says "spaces".
 
-I expect a careful first version to pass in round 1. If you were here, I'd stop at that point.
+If you want any of these to go the other way, tell me and I'll change the code and tests together.
 
-Reply "go" to start, or tell me what to change in the plan, such as the budget.
+**Files.** The version is saved as `.loop/durations_v1.py`. It's the only version, so it is also the best. `.loop/` isn't in `.gitignore`, so delete it or ignore it before you commit. The "Loop plan" section I appended to `TODO.md` is also still there.

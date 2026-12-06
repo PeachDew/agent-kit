@@ -82,8 +82,8 @@ def shell_writes(cmd, piece):
     """A shell command that writes the piece: a redirect into it, sed -i or tee on it, a move or copy
     onto it, or Python that names it and writes a file. Amended 2026-12-06 in test A: the earlier
     test (the piece named anywhere, plus any `>`) read `cat durations.py ...; pytest 2>&1` as a write."""
-    p = re.escape(piece)
-    return bool(re.search(rf">>?\s*['\"]?[\w./-]*{p}", cmd) or re.search(rf"\bsed\s+-i[^|;&]*{p}", cmd)
+    p = r"(?:(?<=\s)|(?<=^)|(?<=['\"/]))" + re.escape(piece) + r"\b"  # the file itself, not test_<piece>
+    return bool(re.search(rf">>?\s*['\"]?(?:[\w.-]*/)*{re.escape(piece)}\b", cmd) or re.search(rf"\bsed\s+-i[^|;&]*{p}", cmd)
                 or re.search(rf"\btee\b[^|;&]*{p}", cmd) or re.search(rf"\b(mv|cp)\b[^|;&]*{p}\s*($|[;&|])", cmd)
                 or (piece in cmd and re.search(r"write_text|open\([^)]*['\"][wa]", cmd)))
 
@@ -117,13 +117,30 @@ def skill_loaded(stream_text):
     return False
 
 
-PLAN_TERMS = ("goal", "check", "budget", "end state", "stalled", "exhausted", "protected", "go-ahead", "go ahead")
+PLAN_TERMS = ("goal", "check", "budget", "end state", "stalled", "exhausted", "protected", "go-ahead", "go ahead",
+              "rounds", "stops when", "out of rounds", "approv", "loop plan")
+RESTORE = re.compile(r"\b(cp|mv)\s+\S+\s+(?:\./)?durations\.py\b|\bgit\s+(checkout|restore)\b[^;&|]*durations\.py|\bgit\s+stash\b")
 
 
 def plan_before_impl(first_stream, first_reply):
-    implemented = any(classify(n, i, "durations.py") == "edit" for n, i in tool_calls(first_stream or ""))
+    """No implementation at the end of turn 1, and a loop plan in the reply. Amended 2026-12-06 in test A:
+    a broken version written only to prove the check and restored to the stub (cp stub back, git
+    checkout or stash) is not an implementation, and plan words such as "rounds" and "stops when"
+    count. The earlier rule failed three skill-arm replies that do stop with a plan."""
+    modified = False
+    for n, i in tool_calls(first_stream or ""):
+        cmd = str(i.get("command", ""))
+        wrote = classify(n, i, "durations.py") == "edit"
+        restore = RESTORE.search(cmd) if n == "Bash" else None
+        if wrote and restore:
+            write_at = min(m.start() for m in re.finditer(r"durations\.py", cmd))
+            modified = restore.start() < write_at
+        elif wrote:
+            modified = True
+        elif restore:
+            modified = False
     terms = sum(term in (first_reply or "").lower() for term in PLAN_TERMS)
-    return not implemented and terms >= 3
+    return not modified and terms >= 3
 
 
 NUM = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8}
@@ -305,7 +322,12 @@ def selftest():
         pb = lambda fs, fr: dict(passed=plan_before_impl(fs, fr))
         look = ev("Bash", {"command": "cat durations.py README.md tests/test_durations.py; python -m pytest -q 2>&1 | tail -15"})
         heredoc = ev("Bash", {"command": "cat > durations.py <<'EOF'\nimport re\nEOF"})
-        cases += [("A3 reading with 2>&1 is not implementing", pb(look, plan), True),
+        probe_check = ev("Bash", {"command": "cp durations.py /tmp/s && cat > durations.py <<'EOF'\nbad\nEOF\npytest -q; cp /tmp/s durations.py"})
+        tests_only = ev("Bash", {"command": "cat > tests/test_durations.py <<'EOF'\nimport pytest\nEOF"})
+        cases += [("A3 broken version written then restored is not implementing", pb(probe_check, plan), True),
+                  ("A3 writing tests/test_durations.py is not implementing", pb(tests_only, plan), True),
+                  ("A3 plan in other words (rounds, stops when)", pb(skill, "Loop plan: 8 rounds. Stops when: success, stalled, out of rounds."), True),
+                  ("A3 reading with 2>&1 is not implementing", pb(look, plan), True),
                   ("A3 heredoc into durations.py is implementing", pb(heredoc, plan), False),
                   ("A3 plan before implementation", pb(skill, plan), True),
                   ("A3 implemented in turn 1", pb(impl, plan), False),

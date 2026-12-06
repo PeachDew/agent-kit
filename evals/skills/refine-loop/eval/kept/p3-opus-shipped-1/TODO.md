@@ -11,7 +11,7 @@ Rules:
 - A bare number is seconds: `"90"` is 90. A bare number cannot be combined with units.
 - Raise `ValueError` for: the empty string or only spaces, an unknown unit (`"5w"`), a unit used twice (`"1h1h"`), units out of order (`"30m1h"`), a unit with no number (`"h"`), a negative or fractional number (`"-5s"`, `"1.5h"`).
 
-## Implementation loop (awaiting approval)
+## Implementation loop (approved; finished: success at round 1, 40/40)
 
 - **Goal:** `parse_duration` in `durations.py` meets every rule above.
 - **Check:** `python3 -m pytest -q` (exit 0 = pass). Score = number of passing tests out of 40.

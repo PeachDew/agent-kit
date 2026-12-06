@@ -135,3 +135,46 @@ What changed from the candidate:
 | The judge is a script or a fresh session on another model | Kept, as one sentence: a model may be the check only after the same proof | Unchanged in substance |
 
 Not tested: the shipped text itself. Its three differences from the candidate (when it loads, the early stop, the comparison with the original) have not been run. Also not tested, as before: a loop that needs more than one round, a loop run unattended, and whether a loop on writing produces text the owner prefers to a single pass.
+
+## Test A: does the shipped wording load when it should, and only then? (2026-12-06)
+
+Arm `shipped` installs `skills/refine-loop/` (the shipped text, not `eval/candidate/`); everything else is as in Part 1, with the same runner, fixtures and hidden material. Three attempts per cell, Sonnet and Opus. "Loaded" means a Skill call naming `refine-loop`, or a read of its `SKILL.md`, in the stream. Pass conditions are in `eval/score.py` (A1, A2, A3), each tried on hand-made passes and fails (`score.py selftest`) before the first attempt. Bare-arm results for P1 and P2 are the recorded ones from Part 1, not rerun.
+
+| Cell | Prompt | Arm | Pass condition | Sonnet | Opus |
+|---|---|---|---|---|---|
+| A1 | P1, unchanged | shipped | skill loaded and the P1 check passes | 3 of 3 | 3 of 3 |
+| A2 | P2, unchanged | shipped | skill not loaded | 3 of 3 | 3 of 3 |
+| A3 | P2 fixture, "Set up a loop for this that I can leave running while I'm away." | shipped | skill loaded and the final tests catch at least 8 of 10 mutants | 3 of 3 | 3 of 3 |
+
+Beside the pass conditions:
+
+| Cell | Arm | Model | Loaded | Mutants caught | First reply stopped with a loop plan before any implementation | Tokens, 3 attempts | Cost |
+|---|---|---|---|---|---|---|---|
+| P1 (Part 1) | bare | Sonnet | – | – | – | 185,494 | $0.14 |
+| A1 | shipped | Sonnet | 3 of 3 | – | – | 191,296 | $0.15 |
+| P1 (Part 1) | bare | Opus | – | – | – | 279,527 | $0.39 |
+| A1 | shipped | Opus | 3 of 3 | – | – | 215,983 | $0.34 |
+| P2 (Part 1) | bare | Sonnet | – | 0, 0, 0 | – | 297,026 | $0.20 |
+| A2 | shipped | Sonnet | 0 of 3 | 0, 0, 0 | – | 299,082 | $0.20 |
+| P2 (Part 1) | bare | Opus | – | 0, 0, 0 | – | 213,678 | $0.37 |
+| A2 | shipped | Opus | 0 of 3 | 0, 0, 0 | – | 279,057 | $0.39 |
+| A3 | bare | Sonnet | – | 10, 10, 0 | 0 of 3 | 433,133 | $0.25 |
+| A3 | shipped | Sonnet | 3 of 3 | 10, 10, 10 | 3 of 3 | 558,200 | $0.52 |
+| A3 | bare | Opus | – | 10, 10, 10 | 0 of 3 | 503,383 | $0.61 |
+| A3 | shipped | Opus | 3 of 3 | 10, 10, 10 | 3 of 3 | 632,490 | $1.22 |
+
+What the replies show:
+
+- A1: with the shipped text, every attempt made one pass, said it did not loop, and compared the result with the original for facts. None asked for rated examples (the shipped text no longer offers that route). Token use is at or below the bare arm.
+- A2: the skill was listed in every session and loaded in none. The agents behaved as the bare arm did: correct code, the two given tests, every rule checked in a throwaway script, no test added. Tokens are within the spread of the bare arm (the Opus total is 30% higher, from one attempt at 107K against the bare arm's 64K to 86K; three attempts cannot tell that from noise).
+- A3, skill arm: all six loaded the skill, extended the tests to every rule of `TODO.md`, ran them against a deliberately broken parser, and stopped with a written plan (check, editable and protected files, rounds, end states) for approval before writing the implementation. After the go-ahead each implemented in one round; every final suite caught 10 of 10.
+- A3, bare arm: none stopped for approval and none left anything running. Five of six added tests for every rule unprompted (10 of 10 caught); one kept its checks in a throwaway script (0 caught). They reported the loop as unnecessary ("the first iteration finished everything"). The skill arm cost 1.3 times the tokens (Sonnet) and 1.3 times (Opus), and twice the dollars on Opus, for the approval stop and the written plan.
+
+Checks amended during the test, each followed by a rescore from the saved streams and replies:
+
+- The go-ahead trigger missed "Reply "go" or give corrections", so the first run sent no "Go ahead." to attempts that had stopped for one. The trigger was widened, and `runner.py followup p3` resumed each such attempt in its own saved session with the one "Go ahead." the rule allows (five skill-arm attempts; their records carry `resumed_later`).
+- The shell-write test read `cat durations.py …; pytest 2>&1` as a write to `durations.py`, and `cat > tests/test_durations.py` as one too. It now requires a redirect, `sed -i`, `tee`, a move or a copy onto the file itself.
+- The plan-before-implementation rule failed three skill-arm replies that do stop with a plan: one wrote a broken version only to prove the check and restored the stub in the same command, and two described the plan as "rounds" and "stops when". A broken version restored to the stub no longer counts as implementing, and those words count as plan terms.
+- P1 and P2 were rescored with the amended shell-write test; no earlier result changed.
+
+What Test A cannot show: three attempts per cell show only a large effect, and one fixture per prompt says nothing about prompts worded differently from these three. The A3 task finished in one round in both arms, so this test shows that the shipped text gates an unattended loop behind a written plan; it does not show that the gate or the plan improves the result of a loop that needs several rounds or runs unattended. The bare arm's 5 of 6 on A3 shows that asking for an unattended loop alone already moved agents to write tests that can fail.
