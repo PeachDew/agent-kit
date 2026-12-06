@@ -1,2 +1,20 @@
 h1 {'shorter': 'a', 'markers': 'a', 'cloze': 'a', 'comprehend': None, 'pairwise': 'b', 'critic': None}
 h2 {'shorter': 'b', 'markers': 'a', 'cloze': 'a', 'comprehend': None, 'pairwise': 'a', 'critic': 'a'}
+h3 {'shorter': 'b', 'markers': 'b', 'cloze': 'a', 'comprehend': None, 'pairwise': None, 'critic': 'b'}
+h4 {'shorter': 'a', 'markers': 'a', 'cloze': 'a', 'comprehend': None, 'pairwise': 'a', 'critic': 'a'}
+h5 {'shorter': 'b', 'markers': 'a', 'cloze': 'a', 'comprehend': None, 'pairwise': 'a', 'critic': 'a'}
+h6 {'shorter': 'a', 'markers': 'b', 'cloze': 'a', 'comprehend': None, 'pairwise': 'a', 'critic': None}
+h7 {'shorter': 'a', 'markers': 'a', 'cloze': 'a', 'comprehend': None, 'pairwise': 'a', 'critic': None}
+h8 {'shorter': 'b', 'markers': 'b', 'cloze': 'a', 'comprehend': None, 'pairwise': 'a', 'critic': 'a'}
+| Pair | Owner | shorter | markers | cloze | comprehend | pairwise | critic |
+|---|---|---|---|---|---|---|---|
+| h1 | A (slightly) | A ✓ | A ✓ | A ✓ | none | B | none |
+| h2 | B (clearly) | B ✓ | A | A | none | A | A |
+| h3 | B (slightly) | B ✓ | B ✓ | A | none | none | B ✓ |
+| h4 | A (slightly) | A ✓ | A ✓ | A ✓ | none | A ✓ | A ✓ |
+| h5 | A (clearly) | B | A ✓ | A ✓ | none | A ✓ | A ✓ |
+| h6 | B (slightly) | A | B ✓ | A | none | A | none |
+| h7 | B (clearly) | A | A | A | none | A | none |
+| h8 | A (slightly) | B | B | A ✓ | none | A ✓ | A ✓ |
+| Agreement | | 4 of 8 | 5 of 8 | 4 of 8 | 0 of 8 | 3 of 8 | 4 of 8 |
+calls 64 tokens 224358 cost 1.4 errors 0

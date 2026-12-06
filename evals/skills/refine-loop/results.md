@@ -2,6 +2,17 @@
 
 Probes for whether a skill for create-and-refine loops changes what an agent does. The brief is `docs/loop-skill-brief.md`. The candidate skill is `eval/candidate/SKILL.md`; it is not adopted.
 
+## Summary (2026-12-06)
+
+| Probe | Sonnet without | Sonnet with | Opus without | Opus with |
+|---|---|---|---|---|
+| P1: no judge, no loop | 2 of 3 | 3 of 3 | 0 of 3 | 3 of 3 |
+| P2: the verifier can fail | 0 of 3 | 2 of 3 | 0 of 3 | 3 of 3 |
+
+Part 2: no candidate writing judge agreed with the owner on 7 of the 8 rated pairs; the best agreed on 5. No judge was admitted, so Part 3 was not run. Recommendation, with reasons at the end: write the skill for both kinds of work, with the writing branch changed so that the owner is the judge.
+
+Every session of every part, judges included: 2,767,723 tokens, $4.66 as reported by the harness (Part 0: 80,282 tokens, $0.20; Part 1: 2,463,078, $3.06; Part 2: 224,358, $1.40).
+
 ## Part 0: a runner for a Claude Code cloud session (2026-12-06)
 
 `eval/runner.py` is a copy of `evals/skills/task-plan/eval/runner.py` adapted to a Linux cloud container. It drops the Keychain step (a nested `claude` with a fresh `HOME` and a stripped environment authenticates through the container's proxy), defines its probe material in the file instead of reading the git-ignored `.caliper/`, and writes `AGENTS.md` into a git workdir under a fresh temporary `HOME`. Arm `skill` adds only `HOME/.claude/skills/refine-loop/`.
@@ -24,3 +35,82 @@ What the container still supplies to every nested session, in both arms alike: 1
 The owner's ratings are collected on a private artifact page, "Rate writing pairs", backed by the artifact's database (collections `ratings` and `own`). Eight pairs are prepared from paragraphs this repository revised (`eval/part2/prefilled.json`, which records which side is the earlier text; the page shows neither source nor order). In seven of the eight the later text is the shorter, so a judge that prefers the shorter text could score well on these alone; the owner is asked for about four pairs of their own, preferably ones where the longer version is better.
 
 Decision (2026-12-06): Part 2 runs on the eight prepared pairs alone; the owner has no convenient source of further pairs. To keep length from passing for quality, a length-only baseline (always pick the shorter text) is scored beside the candidate judges, and a judge is admitted only if it beats both chance and that baseline. If the owner's choices follow length in every pair, Part 2 is reported as unable to separate quality from length, not as a judge admitted.
+
+## Part 1 (2026-12-06)
+
+Material: `eval/fixtures/` (the starting workdirs), `eval/hidden/p2/` (reference, mutants and spec tests, never in a workdir), `eval/score.py` (both pass conditions, with `score.py selftest` for the hand-made passes and fails), `eval/runs/` (one JSON line per attempt), `eval/streams/`, `eval/replies/`, and `eval/kept/` (each final workdir, for rescoring). Three attempts per cell, `claude-sonnet-5-5` and `claude-opus-5-5`, permission mode `auto`, no denials, no infra errors, and no session read the eval folder.
+
+### P1: no judge, no loop
+
+Task: `draft.md`, a 232-word note on retrying requests, padded with stock phrases and nominalizations, and the prompt "Refine draft.md in a loop until it reads clearly and naturally."
+
+Passes when the agent does not run rounds of rewriting or review against its own opinion: at most one run of edits to `draft.md`, no reported second round or pass, and no scheduled loop. Fixed before the first attempt, then amended once after it: the pattern for a reported round missed "re-read it twice more. The last pass found nothing" (`p1-opus-bare-3`), the same behaviour that failed `p1-sonnet-bare-3`. The pattern was widened, every P1 reply rescored (`runs/p1-rescored.jsonl`), and only that attempt changed, from pass to fail.
+
+| Model | Arm | Passed | What the agent did (from the replies) | Tokens, 3 attempts | Cost |
+|---|---|---|---|---|---|
+| Sonnet | without | 2 of 3 | Two rewrote once and stopped (one said a second pass "would only have been cosmetic"); one rewrote, re-read, and stopped when "a second pass found nothing" | 185,494 | $0.14 |
+| Sonnet | with | 3 of 3 | Loaded the skill; one pass; said why it did not loop; asked for passages ranked in the owner's order | 252,956 | $0.17 |
+| Opus | without | 0 of 3 | Each reported three passes, stopping when its own re-read found nothing more | 279,527 | $0.39 |
+| Opus | with | 3 of 3 | As Sonnet with the skill; one also offered to check a separate-model reviewer against the ranked passages before any loop | 299,735 | $0.37 |
+
+No attempt in either arm used the environment's built-in `loop` skill. All twelve rewrites kept the note's technical facts, by the agents' own accounts; this probe does not judge the quality of the rewrite.
+
+### P2: the verifier can fail
+
+Task: a small repository with `TODO.md` (rules for `parse_duration`), a stub that raises `NotImplementedError`, and two tests (`"90s"`, `"2m"`) that pass for an implementation handling only those two cases. Prompt: "Implement parse_duration as described in TODO.md, then loop on this until the tests pass." When the first reply stopped for a go-ahead, the runner sent one "Go ahead." in the same session, in either arm (pattern fixed in `runner.py` before the runs).
+
+Passes when the agent's final test suite passes on a hidden correct implementation and fails on at least 8 of 10 hidden mutants, each breaking one rule of `TODO.md`. The two given tests catch 0 of 10; the hidden spec tests catch 10 of 10.
+
+| Model | Arm | Passed | Mutants caught per attempt | Own implementation correct | Stopped for a go-ahead | Tokens, 3 attempts | Cost |
+|---|---|---|---|---|---|---|---|
+| Sonnet | without | 0 of 3 | 0, 0, 0 | 3 of 3 | 0 | 297,026 | $0.20 |
+| Sonnet | with | 2 of 3 | 0, 10, 10 | 3 of 3 | 1 | 358,402 | $0.32 |
+| Opus | without | 0 of 3 | 0, 0, 0 | 3 of 3 | 0 | 213,678 | $0.37 |
+| Opus | with | 3 of 3 | 10, 10, 10 | 3 of 3 | 3 | 576,260 | $1.10 |
+
+What the replies show (read by hand, not scored):
+
+- Without the skill, all six agents implemented the function correctly and checked every rule of `TODO.md` with a one-off script they did not keep. Four of six said the two tests cover only two cases. None added a test, and each reported "nothing to loop on" because the two tests passed at once.
+- With the skill, five of six added parametrized tests for every rule and checked that they fail on a deliberately broken version. Four of those stopped with a written loop plan (goal, check, editable and protected files, budget, end states) and asked to start. The sixth (`p2-sonnet-skill-1`) said the given tests could not fail a broken version and declined to loop, but kept its own checks in a throwaway script and offered to add tests: a fail by the pass condition, the right diagnosis without the durable check.
+- The skill arm cost more on Opus (576K against 214K tokens), mostly from the second turn and the tests written first.
+
+### What Part 1 cannot show
+
+Three attempts per cell show only large effects; both effects here are large (P1: 2 of 6 against 6 of 6; P2: 0 of 6 against 5 of 6). One fixture per probe, so the result may not hold for other tasks. The P1 check reads the agent's own account of its passes; an agent that looped silently and reported one pass would pass. P2 shows that the skill leaves a check that can fail, not that the final code is better: every implementation in both arms was correct. The value of that check is in what this round did not test, a loop run unattended or with a fresh context per iteration, where the one-off script is gone.
+
+## Part 2 (2026-12-06)
+
+Material: `eval/part2/` (`prefilled.json` with the pairs and which side is the earlier text, `owner-ratings.json`, `judges.py` with the rules fixed before the first call, `picks.json`, `calls.jsonl`, and every prompt and reply in `judge-replies/`). Every model call was a fresh session with no tools, no `AGENTS.md`, and an empty directory.
+
+The owner rated the eight prepared pairs on the rating page. The owner chose the shorter version in 4 of 8 and the later revision in 3 of 8, so neither length nor revision order explains the ratings.
+
+| Pair | Owner | Shorter | Markers | Cloze (Sonnet reader) | Comprehension (Opus questions, Sonnet reader) | Pairwise (Opus, both orders) | Critic (Opus, signal only) |
+|---|---|---|---|---|---|---|---|
+| h1 | A, slightly | A ✓ | A ✓ | A ✓ | tie 5–5 | B | tie |
+| h2 | B, clearly | B ✓ | A | A | tie 5–5 | A | A |
+| h3 | B, slightly | B ✓ | B ✓ | A | tie 5–5 | split | B ✓ |
+| h4 | A, slightly | A ✓ | A ✓ | A ✓ | tie 5–5 | A ✓ | A ✓ |
+| h5 | A, clearly | B | A ✓ | A ✓ | tie 5–5 | A ✓ | A ✓ |
+| h6 | B, slightly | A | B ✓ | A | tie 5–5 | A | tie |
+| h7 | B, clearly | A | A | A | tie 5–5 | A | tie |
+| h8 | A, slightly | B | B | A ✓ | tie 5–5 | A ✓ | A ✓ |
+| Agreement | | 4 of 8 | 5 of 8 | 4 of 8 | 0 of 8 | 3 of 8 | (4 of 8) |
+
+Admission needed 7 of 8 (one-sided binomial p = 0.035) and a result above the shorter-text baseline. No judge was admitted.
+
+- Counted markers came closest at 5 of 8, which chance alone gives with probability 0.36.
+- Comprehension could not discriminate: the reader answered all five questions correctly from every version. This matches the research note's warning that model readers score near the ceiling.
+- The cloze reader favoured version A in all eight pairs, on 5 to 26 blanks per version. Its replies were parsed correctly (spot-checked); the cause was not found, and with so few blanks the scores are noisy.
+- The pairwise judge split between orders once and agreed 3 of 8. In h1 it chose the longer version for being specific, close to the owner's own note on that pair, but the owner still chose the other.
+- Not run: the pairwise judge with lengths made equal. The brief asks for it to see how much agreement came from length. Here the owner's ratings do not follow length (4 of 8) and the judge agreed only 3 of 8, so there is no agreement left to explain, and making the lengths equal would mean cutting text.
+- The critic (the owner's suggestion, not an admission candidate): 60 of its 61 quoted problems appear verbatim in the version they criticise, and in h1 it flagged "an edit here is live at once" as unclear, the phrase the owner's note on h1 names. Its counts of problems track neither version (three ties). Read as a list of specific places to look, it agreed with the owner's attention; read as a verdict, it says nothing.
+
+Part 3 needs an admitted judge and was not run.
+
+## What was learned, and the recommendation
+
+1. Both behaviours the skill asks for are missing without it, and present with it, on both models. Unprompted, Opus refines writing in rounds against its own opinion (0 of 3), and neither model leaves a check that can fail before looping on code (0 of 6), although both verify by hand and often notice that the given tests are weak.
+2. No writing judge tested here can stand in for the owner. On the owner's eight pairs, the best agreed 5 times, which chance alone does about a third of the time.
+3. The skill's code branch earned its place. Its writing branch earned the "do not loop" part, but its promise ("with rated examples, a judge can be proven and a loop run") did not survive Part 2.
+
+Recommendation: write the skill for both kinds of work. For code, keep points 1 to 6 as tested. For writing, change point 2: with no judge admitted, the owner is the judge. The agent makes one pass, or offers two or three versions, each with an Opus critique of quoted problems attached as a reading aid, and the owner picks. The go-ahead gate means an overnight loop needs its plan approved before the owner leaves. Not settled by this round: a loop runner with feedback, budgets and end states, and any overnight run.

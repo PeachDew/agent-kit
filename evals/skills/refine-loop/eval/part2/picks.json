@@ -231,6 +231,99 @@
     "score": 8.89
    },
    "pick": "b"
+  },
+  "cloze": {
+   "a": {
+    "right": 6,
+    "blanks": 7,
+    "frac": 0.857
+   },
+   "b": {
+    "right": 3,
+    "blanks": 7,
+    "frac": 0.429
+   },
+   "pick": "a"
+  },
+  "comprehend": {
+   "right_a": 5,
+   "right_b": 5,
+   "questions": 5,
+   "pick": null
+  },
+  "pairwise": {
+   "orders": [
+    "b",
+    "a"
+   ],
+   "pick": null
+  },
+  "critic": {
+   "points_a": 5,
+   "points_b": 4,
+   "valid_a": 5,
+   "valid_b": 4,
+   "pick": "b",
+   "critique": {
+    "A": [
+     {
+      "quote": "what a search returns in five seconds without breaking flow;",
+      "standard": "A list needs a lead-in that says what its items are for, and each item should make sense on its own.",
+      "gap": "Nothing tells the reader whether these are things to card, to skip, or to look up. The bare lowercase fragment depends on context that isn't there.",
+      "fix": "Add a lead-in such as \"Don't make cards for:\" before the list."
+     },
+     {
+      "quote": "what a search returns in five seconds without breaking flow;",
+      "standard": "An abstract criterion is easier to apply with a concrete example.",
+      "gap": "\"What a search returns\" could mean almost anything. The reader can't tell what size of fact is meant.",
+      "fix": "what a search returns in five seconds without breaking flow (e.g., a function signature);"
+     },
+     {
+      "quote": "a concept or an explanation. Card the hook that unlocks the concept",
+      "standard": "List items should be parallel, and each should state its point without contradicting itself.",
+      "gap": "The first two items are pure exclusions. This one starts as an exclusion (\"a concept\"), then switches to an instruction to card something about that concept. The reader is told to skip concepts and then told how to card them.",
+      "fix": "Make the item the excluded thing only, \"full explanations of a concept;\", and move the advice into a following sentence: \"Instead, card the question that unlocks the concept: ...\""
+     },
+     {
+      "quote": "Card the hook",
+      "standard": "Define jargon and coined verbs before relying on them.",
+      "gap": "\"Card\" as a verb and \"hook\" as a term are both undefined. The example helps, but the reader has to infer that the \"hook\" is a motivating question.",
+      "fix": "Write the question that motivates the concept on the card, e.g., \"What problem does dependency injection solve that manual construction doesn't?\""
+     },
+     {
+      "quote": "patterns written daily;",
+      "standard": "Prefer direct, active phrasing with a clear agent.",
+      "gap": "The passive leaves it vague who writes the patterns. The rest of the passage addresses the reader.",
+      "fix": "patterns you write daily;"
+     }
+    ],
+    "B": [
+     {
+      "quote": "Things a search returns in 5 seconds with zero flow interruption (e.g., `Array.sort` signature).",
+      "standard": "A list needs a lead-in that says what its items are for.",
+      "gap": "The reader isn't told whether these \"things\" should be carded or skipped. The list's purpose has to be guessed.",
+      "fix": "Add a lead-in such as \"Don't make cards for:\" before the list."
+     },
+     {
+      "quote": "with zero flow interruption",
+      "standard": "Prefer plain verbs to stacked nominalizations.",
+      "gap": "\"Zero flow interruption\" is a noun pile with a slightly promotional tone. It is heavier than the idea needs.",
+      "fix": "without breaking your flow"
+     },
+     {
+      "quote": "Concepts and explanations: card the **hook** that unlocks the concept, not the explanation itself.",
+      "standard": "List items should be parallel in form and function.",
+      "gap": "The first two items name things to exclude. The third gives an instruction about what to include, so it breaks the pattern the reader has learned.",
+      "fix": "Full explanations of concepts. Instead, card the hook that unlocks the concept."
+     },
+     {
+      "quote": "card the **hook** that unlocks the concept",
+      "standard": "Define a coined term, and give an example when the idea is abstract.",
+      "gap": "\"Hook\" is bolded as if it were a key term, but it is never defined or illustrated. The reader can't tell what a hook looks like on a card. \"Card\" as a verb is also unexplained.",
+      "fix": "write the motivating question on the card (e.g., \"What problem does dependency injection solve that manual construction doesn't?\"), not the explanation itself."
+     }
+    ]
+   }
   }
  },
  "h4": {
@@ -257,6 +350,99 @@
     "score": 2.83
    },
    "pick": "a"
+  },
+  "cloze": {
+   "a": {
+    "right": 11,
+    "blanks": 13,
+    "frac": 0.846
+   },
+   "b": {
+    "right": 11,
+    "blanks": 17,
+    "frac": 0.647
+   },
+   "pick": "a"
+  },
+  "comprehend": {
+   "right_a": 5,
+   "right_b": 5,
+   "questions": 5,
+   "pick": null
+  },
+  "pairwise": {
+   "orders": [
+    "a",
+    "a"
+   ],
+   "pick": "a"
+  },
+  "critic": {
+   "points_a": 4,
+   "points_b": 5,
+   "valid_a": 4,
+   "valid_b": 5,
+   "pick": "a",
+   "critique": {
+    "A": [
+     {
+      "quote": "**One unit:** the whole back can be recalled from the front alone.",
+      "standard": "A criterion's label and its definition should name the same property.",
+      "gap": "The label promises that the card covers a single unit of knowledge. The sentence instead states that the front fully cues the back, which is a separate property. The unity idea only shows up in the next sentence.",
+      "fix": "**One unit:** the back is a single idea the learner recalls as a whole from the front."
+     },
+     {
+      "quote": "If its parts are only loosely related, split it into separate cards.",
+      "standard": "Pronouns should have an unambiguous antecedent.",
+      "gap": "\"its\" points to the back, but \"it\" in \"split it\" has to mean the card. The reader must resolve two pronouns with different referents in one sentence.",
+      "fix": "If the back's parts are only loosely related, split the card into separate cards."
+     },
+     {
+      "quote": "**Self-contained:** it makes sense without the source material.",
+      "standard": "Pronouns should have a clear antecedent.",
+      "gap": "The nearest nouns are \"cards\" and \"back\", so it is unclear what \"it\" refers to. The intended subject is the card as a whole, which no earlier sentence names as a subject.",
+      "fix": "**Self-contained:** the card makes sense without the source material."
+     },
+     {
+      "quote": "**Front:** one clear question or cue, so the learner knows exactly what is asked.",
+      "standard": "Items in a list should be grammatically parallel.",
+      "gap": "The first two bullets are noun phrases describing card parts. The last two are full clauses describing properties of the whole card. The structure shifts partway through the list.",
+      "fix": "Use clauses throughout, e.g. \"**Front:** asks one clear question or gives one cue\u2026\" and \"**Back:** gives the minimum complete answer\u2026\", or introduce the last two bullets with \"The card is\u2026\"."
+     }
+    ],
+    "B": [
+     {
+      "quote": "one clear question or cue. No ambiguous phrasing. The learner should know exactly what's being asked.",
+      "standard": "Concision: each sentence should add information.",
+      "gap": "\"No ambiguous phrasing\" and the following sentence repeat what \"clear\" already says. The three short fragments read as choppy restatement.",
+      "fix": "**Front:** one clear question or cue, so the learner knows exactly what is being asked."
+     },
+     {
+      "quote": "**Coherent:** the front should test something retrievable as a unit.",
+      "standard": "A label should match its definition, and the definition should be concrete.",
+      "gap": "\"Coherent\" suggests internal consistency, not a single retrievable unit. \"Test something retrievable as a unit\" is abstract and does not say what must form the unit. That information sits in the back.",
+      "fix": "**One unit:** the back should be recallable as a whole from the front."
+     },
+     {
+      "quote": "flag it and suggest splitting.",
+      "standard": "A list of criteria should keep one consistent audience and purpose.",
+      "gap": "The other bullets describe properties of a good card. This one suddenly tells a reviewer to take an action, so the reader no longer knows who the list is for.",
+      "fix": "If the answer has loosely related parts that can't be recalled together, split it into separate cards."
+     },
+     {
+      "quote": "without external context.",
+      "standard": "Terms should be specific enough to act on.",
+      "gap": "It does not say what the context is external to. \"Context\" could mean the source document, the surrounding cards, or the conversation.",
+      "fix": "the card should make sense without the source material."
+     },
+     {
+      "quote": "**Precision boundaries are the exception** to \"understanding over rote labels\": when conflating two terms causes real errors (latency vs throughput, concurrency vs parallelism), the exact distinction IS the card.",
+      "standard": "Self-containment and list parallelism: items should share a form and refer only to defined material. Emphasis should be typographic, not capitalized.",
+      "gap": "The bullet cites a principle that this passage never states. It breaks the pattern of a bold label followed by a definition, since the bold text is half a sentence. The all-caps \"IS\" reads as shouting.",
+      "fix": "Move it out of the list as a note: \"Exception: when confusing two terms causes real errors (latency vs throughput, concurrency vs parallelism), make the exact distinction the card.\""
+     }
+    ]
+   }
   }
  },
  "h5": {
@@ -283,6 +469,69 @@
     "score": 2.38
    },
    "pick": "a"
+  },
+  "cloze": {
+   "a": {
+    "right": 6,
+    "blanks": 6,
+    "frac": 1.0
+   },
+   "b": {
+    "right": 4,
+    "blanks": 5,
+    "frac": 0.8
+   },
+   "pick": "a"
+  },
+  "comprehend": {
+   "right_a": 5,
+   "right_b": 5,
+   "questions": 5,
+   "pick": null
+  },
+  "pairwise": {
+   "orders": [
+    "a",
+    "a"
+   ],
+   "pick": "a"
+  },
+  "critic": {
+   "points_a": 1,
+   "points_b": 3,
+   "valid_a": 1,
+   "valid_b": 3,
+   "pick": "a",
+   "critique": {
+    "A": [
+     {
+      "quote": "pick the entry with `\"open\": true` (or the only\n   entry)",
+      "standard": "Selection rules in a procedure should be complete and unambiguous, with the fallback order and failure cases stated.",
+      "gap": "The parenthetical does not say when the fallback applies. It also leaves out two cases: several entries with `\"open\": true`, and several entries with none open. A reader implementing this has to guess.",
+      "fix": "Pick the entry with `\"open\": true`. If none is open and there is exactly one entry, use it. Otherwise, stop and ask which vault to use."
+     }
+    ],
+    "B": [
+     {
+      "quote": "take the entry with `\"open\": true` (or the only entry)",
+      "standard": "Selection rules in a procedure should be complete and unambiguous, with the fallback order and failure cases stated.",
+      "gap": "The parenthetical does not say when the fallback applies. It also leaves out two cases: several entries with `\"open\": true`, and several entries with none open.",
+      "fix": "Take the entry with `\"open\": true`. If none is open and there is exactly one entry, use it. Otherwise, stop and ask which vault to use."
+     },
+     {
+      "quote": "Its `path` is the vault root.",
+      "standard": "A procedure should end by stating the action its steps lead to.",
+      "gap": "The steps end once the vault root is found and never say what to do with it. The reader has to infer that notes go there.",
+      "fix": "Add a step: \"3. Write all notes under that root.\""
+     },
+     {
+      "quote": "`~/Library/Application Support/obsidian/obsidian.json` on macOS, `~/.config/obsidian/obsidian.json` on Linux.",
+      "standard": "Platform-specific paths should be easy to scan and copy, with the platform label placed before each path.",
+      "gap": "Two long paths share one sentence and each platform label comes after its path. The reader must parse the whole line before finding the path for their OS.",
+      "fix": "Use a sub-list: \"- macOS: `~/Library/Application Support/obsidian/obsidian.json`\" and \"- Linux: `~/.config/obsidian/obsidian.json`\"."
+     }
+    ]
+   }
   }
  },
  "h6": {
@@ -309,6 +558,105 @@
     "score": 0.62
    },
    "pick": "b"
+  },
+  "cloze": {
+   "a": {
+    "right": 13,
+    "blanks": 19,
+    "frac": 0.684
+   },
+   "b": {
+    "right": 17,
+    "blanks": 26,
+    "frac": 0.654
+   },
+   "pick": "a"
+  },
+  "comprehend": {
+   "right_a": 5,
+   "right_b": 5,
+   "questions": 5,
+   "pick": null
+  },
+  "pairwise": {
+   "orders": [
+    "a",
+    "a"
+   ],
+   "pick": "a"
+  },
+  "critic": {
+   "points_a": 5,
+   "points_b": 5,
+   "valid_a": 5,
+   "valid_b": 5,
+   "pick": null,
+   "critique": {
+    "A": [
+     {
+      "quote": "Stack their text verbatim; restructure only when asked.",
+      "standard": "Instructions should use plain, unambiguous verbs.",
+      "gap": "\"Stack\" is informal and leaves the operation unclear. The reader can't tell whether it means concatenate, interleave, or add headings, or in what order.",
+      "fix": "Combine their text verbatim, one source after another, under the original headings; restructure only when asked."
+     },
+     {
+      "quote": "Dissolve a file that holds one or two orphan items: move each item to where it belongs",
+      "standard": "Terms of art should be defined, and criteria should be concrete enough to act on.",
+      "gap": "\"Orphan items\" is never defined, and \"where it belongs\" gives no way to decide where that is. The rule can't be applied consistently.",
+      "fix": "Dissolve a file that holds only one or two items unrelated to each other or to the file's name: move each item into the existing note whose topic it matches, then delete the file."
+     },
+     {
+      "quote": "Merge notes that share one topic or purpose.",
+      "standard": "A document should use one term for one thing.",
+      "gap": "The list switches between \"files\" (lines 1, 3, 6) and \"notes\" (lines 2, 4, 7) with no stated difference. The reader may wonder whether these are distinct units.",
+      "fix": "Pick one term, e.g. \"Merge files that share one topic or purpose,\" and use \"file\" throughout."
+     },
+     {
+      "quote": "Stale or outdated notes: name them and confirm with the user before deleting. They may still matter.",
+      "standard": "List items should follow a parallel structure, and wording should be concise.",
+      "gap": "This is the only item using a label-colon form; the others are imperative sentences. \"Stale or outdated\" is redundant. \"They may still matter\" is vague.",
+      "fix": "List stale notes for the user and delete them only after the user confirms; they may still be in use."
+     },
+     {
+      "quote": "check that the merged file holds all of its content.",
+      "standard": "Verification steps should say how to verify.",
+      "gap": "The step gives no method, so \"check\" could mean a quick skim. That defeats the purpose of guarding against data loss.",
+      "fix": "confirm that every line of the source appears in the merged file (for example, by diffing them)."
+     }
+    ],
+    "B": [
+     {
+      "quote": "verify the merged file preserves all content (diff the halves against the originals).",
+      "standard": "Instructions should be internally consistent.",
+      "gap": "\"Halves\" assumes exactly two sources, but the merge rule allows \"two or more notes.\" It is also unclear what the \"halves\" of the merged file are.",
+      "fix": "verify the merged file preserves all content (diff each source against its section of the merged file)."
+     },
+     {
+      "quote": "**Hard edges:** never merge reference material into an active task list, or vice versa.",
+      "standard": "Labels should be self-explanatory and parallel with the other labels.",
+      "gap": "\"Hard edges\" is an opaque metaphor. It also breaks the \"Merge when / Dissolve when / Keep separate when\" pattern without adding meaning.",
+      "fix": "**Never merge across types:** keep reference material and active task lists in separate files."
+     },
+     {
+      "quote": "(for example, several \"Feedback...\" notes about the same process)",
+      "standard": "Examples should be understandable without outside context.",
+      "gap": "The example relies on an unexplained naming convention, and the ellipsis leaves the reader guessing what the notes look like.",
+      "fix": "(for example, three notes titled \"Feedback on deploy process\" from different dates)"
+     },
+     {
+      "quote": "**Always re-read a file before editing it**; never edit from memory.",
+      "standard": "Each item in a list should belong to the list's topic.",
+      "gap": "Every other item is about consolidating notes; this one is a general editing rule. In a document about notes, \"from memory\" is also ambiguous: recall, or a stored memory note?",
+      "fix": "Move it to a general editing section, or tie it to the task: \"Re-read each source file immediately before merging it; don't rely on an earlier read.\""
+     },
+     {
+      "quote": "**Goal: fewer files, less mental overhead.** Prefer one well-structured note over many tiny ones",
+      "standard": "A document should use one term for one thing.",
+      "gap": "The heading says \"files\" and the next sentence says \"note.\" The mix continues through the list (\"Dissolve when a file...\", \"Keep separate when a note...\"), which suggests a distinction that doesn't exist.",
+      "fix": "**Goal: fewer files, less mental overhead.** Prefer one well-structured file over many tiny ones (and use \"file\" throughout)."
+     }
+    ]
+   }
   }
  },
  "h7": {
@@ -335,6 +683,93 @@
     "score": 8.93
    },
    "pick": "a"
+  },
+  "cloze": {
+   "a": {
+    "right": 3,
+    "blanks": 5,
+    "frac": 0.6
+   },
+   "b": {
+    "right": 4,
+    "blanks": 8,
+    "frac": 0.5
+   },
+   "pick": "a"
+  },
+  "comprehend": {
+   "right_a": 5,
+   "right_b": 5,
+   "questions": 5,
+   "pick": null
+  },
+  "pairwise": {
+   "orders": [
+    "a",
+    "a"
+   ],
+   "pick": "a"
+  },
+  "critic": {
+   "points_a": 4,
+   "points_b": 4,
+   "valid_a": 4,
+   "valid_b": 4,
+   "pick": null,
+   "critique": {
+    "A": [
+     {
+      "quote": "To run the check on every commit",
+      "standard": "Name things specifically so the reader knows what is being automated.",
+      "gap": "\"the check\" leaves the tool and what it checks implicit. A reader skimming this section cannot tell that it lints commit messages until the next sentence.",
+      "fix": "To lint commit messages on every commit"
+     },
+     {
+      "quote": "install the hook described in",
+      "standard": "Name the mechanism precisely when the reader must act on it.",
+      "gap": "The hook type (commit-msg) is not named, so the reader can't tell when it fires or how it relates to other hooks they may have.",
+      "fix": "install the `commit-msg` hook described in"
+     },
+     {
+      "quote": "the message is at fault: fix the message and commit again.",
+      "standard": "Use plain, direct phrasing and say how to act on a failure.",
+      "gap": "\"is at fault\" is a stiff, judgmental construction, and \"fix the message\" gives no pointer to what is wrong or where the rules live. \"the message\" repeats within one clause.",
+      "fix": "When the hook rejects a commit, read its output, correct the commit message, and commit again."
+     },
+     {
+      "quote": "When that hook rejects a commit, the message is at fault",
+      "standard": "Cover the obvious escape hatch for a blocking tool.",
+      "gap": "The passage never says how to bypass the hook for an urgent or exceptional commit. Readers will otherwise look for it or uninstall the hook.",
+      "fix": "Add: \"To skip the hook for one commit, use `git commit --no-verify`.\""
+     }
+    ],
+    "B": [
+     {
+      "quote": "To make validation automatic instead of on-demand",
+      "standard": "Prefer concrete, concise statements of purpose.",
+      "gap": "Abstract nouns (\"validation\", \"on-demand\") pad the opening without saying what is validated. The contrast adds little once \"on every `git commit`\" appears.",
+      "fix": "To lint every commit message automatically,"
+     },
+     {
+      "quote": "(and strips Claude attribution trailers)",
+      "standard": "State side effects that modify user data prominently, not as an aside.",
+      "gap": "The hook silently rewrites commit messages, a behavior separate from linting, and this is tucked into a parenthetical. Readers may miss that installing a \"linter\" also edits their messages.",
+      "fix": "Make it its own sentence: \"The hook also removes Claude attribution trailers from the message.\""
+     },
+     {
+      "quote": "Full setup, including a canonical script, per-repo install, and a git template that covers future repos, is in",
+      "standard": "Keep subject and verb close; avoid long mid-sentence lists.",
+      "gap": "A three-item list separates \"Full setup\" from \"is in\", so the reader has to hold the subject across the whole list. \"canonical script\" is also vague: canonical relative to what?",
+      "fix": "See [reference/hook-setup.md](reference/hook-setup.md) for the hook script, per-repo installation, and a git template that applies it to new repos."
+     },
+     {
+      "quote": "Bypass a single commit with\n`git commit --no-verify`.",
+      "standard": "Give enough context for escape hatches to be used correctly.",
+      "gap": "`--no-verify` skips all pre-commit and commit-msg hooks, not just this one, and the sentence gives no hint of when bypassing is appropriate.",
+      "fix": "To skip the check for one commit, use `git commit --no-verify`. Note that this skips all commit hooks."
+     }
+    ]
+   }
   }
  },
  "h8": {
@@ -361,6 +796,93 @@
     "score": 2.17
    },
    "pick": "b"
+  },
+  "cloze": {
+   "a": {
+    "right": 7,
+    "blanks": 8,
+    "frac": 0.875
+   },
+   "b": {
+    "right": 4,
+    "blanks": 7,
+    "frac": 0.571
+   },
+   "pick": "a"
+  },
+  "comprehend": {
+   "right_a": 5,
+   "right_b": 5,
+   "questions": 5,
+   "pick": null
+  },
+  "pairwise": {
+   "orders": [
+    "a",
+    "a"
+   ],
+   "pick": "a"
+  },
+  "critic": {
+   "points_a": 3,
+   "points_b": 5,
+   "valid_a": 3,
+   "valid_b": 4,
+   "pick": "a",
+   "critique": {
+    "A": [
+     {
+      "quote": "so it is the hard-enforcement layer that a CLAUDE.md instruction cannot guarantee on its own",
+      "standard": "Sentences should state the relationship between ideas directly, without nested qualifiers or jargon.",
+      "gap": "The clause is awkwardly built: the hook is called a \"layer\" that the instruction \"cannot guarantee\". What it means is that the instruction cannot guarantee compliance. \"Hard-enforcement layer\" is unexplained jargon.",
+      "fix": "so it enforces the rules even when a CLAUDE.md instruction is ignored."
+     },
+     {
+      "quote": "validates every commit message against Conventional Commits and strips machine-added attribution trailers",
+      "standard": "A behavior that changes user data should be described precisely enough that readers can predict it.",
+      "gap": "\"Machine-added attribution trailers\" is vague. It does not say which trailers (for example, Co-Authored-By lines from tools) or how the hook knows a trailer was machine-added. The sentence also does not say what happens when validation fails.",
+      "fix": "rejects commit messages that do not follow Conventional Commits and removes tool-generated trailers such as `Co-Authored-By: Claude`"
+     },
+     {
+      "quote": "regardless of who commits (a person or an agent)",
+      "standard": "Parenthetical asides should not carry essential points.",
+      "gap": "The person-or-agent distinction is the core of the argument, yet it sits in parentheses.",
+      "fix": "whether a person or an agent makes the commit"
+     }
+    ],
+    "B": [
+     {
+      "quote": "rejects the commit when the message does not follow the format",
+      "standard": "Every referent should be defined before it is used.",
+      "gap": "\"The format\" has not been introduced, so the reader cannot tell which convention is enforced.",
+      "fix": "rejects the commit when the message does not follow Conventional Commits"
+     },
+     {
+      "quote": "It runs whoever commits, a person or an agent",
+      "standard": "Grammar should be natural and idiomatic.",
+      "gap": "\"It runs whoever commits\" reads at first as if the hook runs, or executes, the committer. It needs \"no matter\" or \"regardless of\".",
+      "fix": "It runs no matter who commits, whether a person or an agent,"
+     },
+     {
+      "quote": "It runs `lint-commit.sh` on each new message",
+      "standard": "Each mentioned file should be identified so readers can locate it.",
+      "gap": "`scripts/commit-msg` is given with its path, but `lint-commit.sh` is not, so readers do not know where to find it.",
+      "fix": "It runs `scripts/lint-commit.sh` on each new message"
+     },
+     {
+      "quote": "so it enforces what an instruction can only ask for",
+      "standard": "Abstract nouns should be tied to concrete referents.",
+      "gap": "\"An instruction\" is vague. The reader does not know it means agent guidance such as a CLAUDE.md file.",
+      "fix": "so it enforces what an instruction in CLAUDE.md can only request"
+     },
+     {
+      "quote": "It runs `lint-commit.sh` on each new message and rejects the commit... It runs whoever commits",
+      "standard": "Consecutive sentences should vary their openings to keep the prose flowing.",
+      "gap": "Three sentences in a row begin with \"It\" or a subject that refers to the hook, and two begin \"It runs\". The repetition is choppy.",
+      "fix": "Combine the sentences: \"The hook runs `scripts/lint-commit.sh` on each new message and rejects any commit that does not follow Conventional Commits, no matter who commits.\""
+     }
+    ]
+   }
   }
  }
 }
