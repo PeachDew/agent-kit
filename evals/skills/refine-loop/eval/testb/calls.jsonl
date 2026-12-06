@@ -1,0 +1,16 @@
+{"tag": "facts-p01", "model": "claude-opus-5-5", "tokens": 4553, "cost_usd": 0.0375218, "wall_s": 6.8, "error": null, "tools": []}
+{"tag": "facts-p02", "model": "claude-opus-5-5", "tokens": 4775, "cost_usd": 0.0415658, "wall_s": 8.3, "error": null, "tools": []}
+{"tag": "facts-p03", "model": "claude-opus-5-5", "tokens": 4751, "cost_usd": 0.0416738, "wall_s": 7.3, "error": null, "tools": []}
+{"tag": "facts-p04", "model": "claude-opus-5-5", "tokens": 5223, "cost_usd": 0.0516058, "wall_s": 12.5, "error": null, "tools": []}
+{"tag": "facts-p05", "model": "claude-opus-5-5", "tokens": 6183, "cost_usd": 0.0685978, "wall_s": 20.2, "error": null, "tools": []}
+{"tag": "facts-p06", "model": "claude-opus-5-5", "tokens": 4441, "cost_usd": 0.035317799999999996, "wall_s": 6.7, "error": null, "tools": []}
+{"tag": "facts-p07", "model": "claude-opus-5-5", "tokens": 4178, "cost_usd": 0.0307178, "wall_s": 3.6, "error": null, "tools": []}
+{"tag": "facts-p08", "model": "claude-opus-5-5", "tokens": 5255, "cost_usd": 0.0491618, "wall_s": 8.9, "error": null, "tools": []}
+{"tag": "facts-p09", "model": "claude-opus-5-5", "tokens": 4366, "cost_usd": 0.0348258, "wall_s": 5.9, "error": null, "tools": []}
+{"tag": "facts-p10", "model": "claude-opus-5-5", "tokens": 4313, "cost_usd": 0.0325898, "wall_s": 4.4, "error": null, "tools": []}
+{"tag": "facts-p11", "model": "claude-opus-5-5", "tokens": 5035, "cost_usd": 0.0482658, "wall_s": 10.7, "error": null, "tools": []}
+{"tag": "facts-p12", "model": "claude-opus-5-5", "tokens": 5196, "cost_usd": 0.0501058, "wall_s": 11.9, "error": null, "tools": []}
+{"tag": "facts-p13", "model": "claude-opus-5-5", "tokens": 4159, "cost_usd": 0.0302778, "wall_s": 3.7, "error": null, "tools": []}
+{"tag": "facts-p14", "model": "claude-opus-5-5", "tokens": 4187, "cost_usd": 0.0310058, "wall_s": 3.7, "error": null, "tools": []}
+{"tag": "facts-p15", "model": "claude-opus-5-5", "tokens": 4890, "cost_usd": 0.0446338, "wall_s": 10.8, "error": null, "tools": []}
+{"tag": "facts-p16", "model": "claude-opus-5-5", "tokens": 4414, "cost_usd": 0.0349098, "wall_s": 5.1, "error": null, "tools": []}

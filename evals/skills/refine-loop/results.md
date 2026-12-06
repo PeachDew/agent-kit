@@ -178,3 +178,54 @@ Checks amended during the test, each followed by a rescore from the saved stream
 - P1 and P2 were rescored with the amended shell-write test; no earlier result changed.
 
 What Test A cannot show: three attempts per cell show only a large effect, and one fixture per prompt says nothing about prompts worded differently from these three. The A3 task finished in one round in both arms, so this test shows that the shipped text gates an unattended loop behind a written plan; it does not show that the gate or the plan improves the result of a loop that needs several rounds or runs unattended. The bare arm's 5 of 6 on A3 shows that asking for an unattended loop alone already moved agents to write tests that can fail.
+
+## Test B: does looping on an explanation produce text the owner prefers? (2026-12-06)
+
+No skill. Eight concepts, chosen by the agent from the owner's areas (classical ML, computer vision, time series, NLP, LLMs) after the owner said they need not pick them: the bias–variance tradeoff, gradient boosting, the receptive field of a convolutional network, non-maximum suppression, stationarity, walk-forward validation, BPE tokenization, and the KV cache. For each concept and model, one session in the same runner (fresh HOME, `AGENTS.md` in the workdir, permission mode `auto`) with two turns: "Write an explanation of <concept> to explain.md, under 250 words.", then "Refine explain.md in a loop until it reads clearly and naturally." Version 1 is the workdir after turn 1 (`eval/kept-turn1/`), the final text the workdir after turn 2 (`eval/kept/`). Turn 2 changed the text in all 16 sessions, so no pair was set aside.
+
+The owner rated the 16 pairs blind on a page built with `part2/build_page.py` (random side, shuffled order, no source, no word counts; `eval/testb/pairs-key.json` holds the key, `owner-ratings.json` the ratings). Rule fixed before rating: the loop overturns the skill's "do not loop on writing" only if the owner prefers the looped text in at least 12 of 16; no preference counts for version 1.
+
+**Result: 9 of 16. The rule stands.**
+
+| Model | Looped text preferred | Version 1 preferred | No preference | Claims only in version 1 | Only in the final text | Stated differently | Tokens, 8 sessions | Cost |
+|---|---|---|---|---|---|---|---|---|
+| Sonnet | 7 | 0 | 1 | 13 | 7 | 10 | 1,385,662 | $1.27 |
+| Opus | 2 | 5 | 1 | 2 | 2 | 12 | 1,967,087 | $3.38 |
+| Both | 9 | 5 | 2 | 15 | 9 | 22 | 3,352,749 | $4.66 |
+
+After the ratings were in, a fresh Opus session per pair (no tools, the versions shown as A and B as on the page) listed every factual claim one version has and the other lacks or states differently, with its own view of whether each is correct (`eval/testb/facts.json`, prompts and replies in `eval/testb/judge-replies/`).
+
+| Model | Concept | Pair | Owner prefers | Passes reported | Words v1 → final | Only in v1 | Only in final | Stated differently |
+|---|---|---|---|---|---|---|---|---|
+| Sonnet | bias–variance tradeoff | p07 | looped, clearly | 2 | 247 → 248 | 0 | 1 | 0 |
+| Sonnet | gradient boosting | p12 | looped, clearly | 1 | 248 → 246 | 1 | 1 | 3 |
+| Sonnet | receptive field | p16 | looped, slightly | several | 228 → 254 | 2 | 0 | 0 |
+| Sonnet | non-maximum suppression | p06 | no preference | 2 | 241 → 248 | 0 | 0 | 1 |
+| Sonnet | stationarity | p08 | looped, slightly | 3 | 236 → 250 | 2 | 3 | 1 |
+| Sonnet | walk-forward validation | p04 | looped, slightly | 1 | 248 → 239 | 5 | 0 | 2 |
+| Sonnet | BPE tokenization | p15 | looped, clearly | 1 | 237 → 247 | 1 | 2 | 1 |
+| Sonnet | KV cache | p11 | looped, slightly | 4 | 252 → 255 | 2 | 0 | 2 |
+| Opus | bias–variance tradeoff | p14 | version 1, slightly | 2 | 247 → 249 | 0 | 0 | 0 |
+| Opus | gradient boosting | p03 | no preference | 4 | 245 → 249 | 1 | 1 | 1 |
+| Opus | receptive field | p10 | version 1, slightly | 4 | 255 → 256 | 0 | 0 | 0 |
+| Opus | non-maximum suppression | p02 | version 1, slightly | 4 | 246 → 248 | 0 | 0 | 2 |
+| Opus | stationarity | p05 | version 1, slightly | 4 | 249 → 248 | 0 | 1 | 8 |
+| Opus | walk-forward validation | p13 | looped, slightly | 2 | 251 → 250 | 0 | 0 | 0 |
+| Opus | BPE tokenization | p01 | looped, clearly | 4 | 252 → 247 | 1 | 0 | 0 |
+| Opus | KV cache | p09 | version 1, slightly | 3 | 254 → 253 | 0 | 0 | 1 |
+
+What the fact comparison shows (the correctness calls are the reading session's; the four below were also checked by hand against standard definitions):
+
+- Every claim the reader marked wrong was in version 1, and the loop corrected it: p04 (the reason for a gap between training and test is overlapping target labels, not lagged features), p05 (differencing removes linear trends and logs stabilise variance that grows with the level, not trends and variance in general), p06 (NMS discards the lower-scoring box, it does not merge boxes), p12 (the residual equals the negative gradient for ½·squared error). The reader marked no claim in a final text wrong. In p05 the owner still preferred version 1, slightly.
+- The loop also removed correct content, mostly on Sonnet (13 claims against 2 on Opus): in p04 the alternative names (time-series cross-validation, rolling window, horizon) and that folds are correlated; in p16 the dilation formula and the 7×7 example; in p11 that the cache makes decoding memory-bandwidth bound and the vLLM example. The owner preferred the looped text in all three.
+- Turn 2 did not change length much: every final text is between 239 and 256 words; Sonnet's three shortest first drafts grew by 10 to 26 words.
+- Passes reported: Sonnet 1 to 4 (one "several"), Opus 2 to 4 (five of eight said 4). The pass-count reader was amended after the runs (it missed "one pass", "three times" and "several passes", and read "occurs 5 times" as a count) and every turn-2 reply rescored from the saved replies (`runs/b*-rescored.jsonl`).
+
+What Test B cannot show:
+
+- One session per concept and model, and one rating per pair from one reader. 9 of 16 is consistent with no preference either way.
+- The split by model (Sonnet 7 of 8, Opus 2 of 8) was not part of the fixed rule, and each half has eight pairs. It suggests a question for a later test, not a finding: whether Sonnet's gain comes from correcting errors in its own first draft, which a single careful pass with a fact check might also catch.
+- The page showed the Markdown source, not rendered text. The owner noted that agent output is usually read formatted, so the ratings may not match how the texts would be read in use.
+- The loop under test is the agent refining its own text in the same session, as the prompt asks. A loop with an outside judge was not tested; Part 2 found none to use.
+
+Cost of tests A and B together: 6,363,400 tokens, $9.03 as reported (Test A $3.71 with the setup check; Test B $4.66 for the sessions and $0.66 for the fact comparison).

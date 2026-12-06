@@ -1,0 +1,307 @@
+{
+ "p01": [
+  {
+   "claim": "An example target vocabulary size is about 50k",
+   "where": "only B",
+   "detail": "B gives 'e.g. 50k' as the target vocabulary size at which merging stops. A says only 'a target size' with no figure.",
+   "correct": "yes"
+  }
+ ],
+ "p02": [
+  {
+   "claim": "IoU is the measure used to decide whether two boxes cover the same object",
+   "where": "differs",
+   "detail": "A says NMS uses IoU, with no qualification. B calls IoU 'the usual measure', which implies alternatives exist.",
+   "correct": "yes"
+  },
+  {
+   "claim": "Newer detectors such as DETR are trained to output one box per object and skip NMS",
+   "where": "differs",
+   "detail": "A says 'Newer detectors such as DETR', which can be read as newer detectors in general. B limits this to 'Some newer detectors'. B is accurate: DETR and its variants skip NMS, but many recent detectors, such as most YOLO versions, still use it. A's broader reading would be wrong.",
+   "correct": "unclear"
+  }
+ ],
+ "p03": [
+  {
+   "claim": "The negative gradient is the direction that lowers the loss fastest",
+   "where": "only B",
+   "detail": "B describes the negative gradient as the direction of steepest decrease of the loss. A does not say this.",
+   "correct": "yes"
+  },
+  {
+   "claim": "Gradient boosting is gradient descent in function space",
+   "where": "only A",
+   "detail": "A says the descent happens in function space. B says only that it is gradient descent where each step adds a tree instead of adjusting parameters.",
+   "correct": "yes"
+  },
+  {
+   "claim": "Condition under which the example house's estimate becomes $305k",
+   "where": "differs",
+   "detail": "B states the condition: the estimate rises to $305k if the tree predicts +$50k for that house (300k + 0.1 × 50k). A says the guess moves to about $305k without stating what the tree must predict.",
+   "correct": "yes"
+  }
+ ],
+ "p04": [
+  {
+   "claim": "Walk-forward validation is also called time-series cross-validation",
+   "where": "only B",
+   "detail": "Both give 'rolling-origin evaluation' as an alternative name. Only B adds 'time-series cross-validation'.",
+   "correct": "yes"
+  },
+  {
+   "claim": "The sliding window is also called a rolling window",
+   "where": "only B",
+   "detail": "B labels the scheme 'Sliding (rolling) window'. A says only 'Sliding'.",
+   "correct": "yes"
+  },
+  {
+   "claim": "The forecast block is called the horizon",
+   "where": "only B",
+   "detail": "B names the block forecast after each origin 'the horizon'. A does not name it.",
+   "correct": "yes"
+  },
+  {
+   "claim": "Random k-fold leakage is specifically a time-series problem",
+   "where": "only B",
+   "detail": "B limits the look-ahead leakage problem with 'For time series'. A states it without that condition.",
+   "correct": "yes"
+  },
+  {
+   "claim": "Cause of the need for a gap between training and test",
+   "where": "differs",
+   "detail": "A says the gap is needed when the target looks several steps ahead (e.g. a 5-day return), because the last training labels overlap the test period, and the gap should match that length. B says it is needed when features use lagged values over a horizon, so that no training row overlaps the test period, and gives no gap length. A's cause (label horizon overlap) is the standard reason. Lagged features look backward and do not by themselves make training labels overlap the test period, so B's stated cause is wrong.",
+   "correct": "no"
+  },
+  {
+   "claim": "Folds in walk-forward validation are correlated",
+   "where": "only B",
+   "detail": "B says the folds are correlated, which happens because training windows overlap. A mentions only the refit cost.",
+   "correct": "yes"
+  },
+  {
+   "claim": "What retraining schedule the score reflects",
+   "where": "differs",
+   "detail": "A says the score reflects the retraining schedule you simulated, so you must make it match production. B says the result reflects the same schedule you would use in production, as if that match were automatic. A's version is accurate. B's statement holds only if the simulation was set up to match production.",
+   "correct": "unclear"
+  }
+ ],
+ "p05": [
+  {
+   "claim": "Gaussian series are fully determined by their mean and covariances, which is why strict and weak stationarity coincide for them",
+   "where": "only B",
+   "detail": "Both versions say the two definitions coincide for Gaussian series. Only B gives the reason: a Gaussian process's distribution is fully determined by its mean and covariance function. A says only that weak stationarity constrains the first two moments, which is equivalent to B's 'mean and covariances'.",
+   "correct": "yes"
+  },
+  {
+   "claim": "The variance-related violation is volatility clustering, as in stock returns",
+   "where": "differs",
+   "detail": "A describes the variance violation as 'changing variance' in the form of volatility clustering, as in stock returns. B describes it as 'growing variance', where swings get larger as the level rises. Calling volatility clustering a violation of weak stationarity is questionable. Clustering is a change in conditional variance. Stationary GARCH-type processes, which are standard models for stock returns, have constant unconditional variance and are covariance stationary.",
+   "correct": "unclear"
+  },
+  {
+   "claim": "The variance-related violation is variance that grows as the level of the series rises",
+   "where": "differs",
+   "detail": "This is B's version of the variance violation, as opposed to A's volatility clustering. Level-dependent variance does make the variance non-constant over time if the level changes.",
+   "correct": "yes"
+  },
+  {
+   "claim": "Differencing removes trends (unqualified)",
+   "where": "differs",
+   "detail": "A says differencing removes trends in general. B restricts this to linear trends. First differencing removes a linear deterministic trend, but a quadratic or higher-order trend needs further differencing, so A's unqualified claim is overbroad.",
+   "correct": "no"
+  },
+  {
+   "claim": "Differencing removes linear trends",
+   "where": "differs",
+   "detail": "This is B's more precise version of the claim. First differencing removes a linear trend.",
+   "correct": "yes"
+  },
+  {
+   "claim": "Log transforms stabilize variance (unqualified)",
+   "where": "differs",
+   "detail": "A says log transforms stabilize variance in general. B says logs stabilize growing variance, meaning variance that scales with the level. Logs work when the spread is proportional to the level. They do not remove volatility clustering, which is the variance problem A itself describes.",
+   "correct": "no"
+  },
+  {
+   "claim": "Taking logs stabilizes variance that grows with the level",
+   "where": "differs",
+   "detail": "This is B's more specific version of the claim. It is correct when the spread is roughly proportional to the level.",
+   "correct": "yes"
+  },
+  {
+   "claim": "ADF and KPSS should both be run because they can disagree",
+   "where": "differs",
+   "detail": "A's rationale for using both tests is that they can disagree. B's rationale is that because their nulls are opposite, agreement between them is stronger evidence than either test alone. The two rationales are compatible, and both are correct.",
+   "correct": "yes"
+  },
+  {
+   "claim": "Because ADF and KPSS have opposite nulls, agreement between them is stronger evidence than either test alone",
+   "where": "differs",
+   "detail": "This is B's rationale for using both tests. A instead says to run both because they can disagree.",
+   "correct": "yes"
+  }
+ ],
+ "p06": [
+  {
+   "claim": "Effect of a low IoU threshold on nearby distinct objects",
+   "where": "differs",
+   "detail": "A says a low IoU threshold can 'merge' distinct, nearby objects. B says it can 'delete real detections' of nearby objects. NMS does not merge boxes. It discards the lower-scoring overlapping box, so a real neighbouring object's detection is lost.",
+   "correct": "no (A's 'merge' is inaccurate; B's 'delete real detections' is correct)"
+  }
+ ],
+ "p07": [
+  {
+   "claim": "The bias² + variance + irreducible noise decomposition holds for squared-error loss",
+   "where": "only B",
+   "detail": "B restricts the decomposition to squared-error loss. A states it for expected prediction error in general, with no condition on the loss function.",
+   "correct": "yes"
+  }
+ ],
+ "p08": [
+  {
+   "claim": "Classical forecasting intervals assume stationarity",
+   "where": "only A",
+   "detail": "A lists 'classical forecasting intervals' alongside ARMA as relying on stationarity. B names only ARMA.",
+   "correct": "unclear"
+  },
+  {
+   "claim": "If the mean drifted, past data would say little about the future",
+   "where": "only A",
+   "detail": "A gives this as the reason stationarity matters. B instead says estimating fixed parameters from one history only works if the process behaves the same way throughout.",
+   "correct": "yes"
+  },
+  {
+   "claim": "Estimating fixed parameters from one observed history only works if the process behaves the same way throughout",
+   "where": "only B",
+   "detail": "B states this condition explicitly. A gives the drifting-mean rationale instead.",
+   "correct": "yes"
+  },
+  {
+   "claim": "White noise is uncorrelated with constant mean and variance",
+   "where": "only B",
+   "detail": "B defines white noise inline. A names it as stationary without defining it.",
+   "correct": "yes"
+  },
+  {
+   "claim": "In the random walk X_t = X_{t-1} + ε_t, ε_t is white noise",
+   "where": "only B",
+   "detail": "B specifies that the innovations are white noise. A leaves ε_t undefined.",
+   "correct": "yes"
+  },
+  {
+   "claim": "Reason for running both ADF and KPSS",
+   "where": "differs",
+   "detail": "A says using both guards against either test's weak power. B says the nulls are opposite, so agreement is stronger evidence than either test alone.",
+   "correct": "yes"
+  }
+ ],
+ "p09": [
+  {
+   "claim": "Memory bandwidth limits decoding when the cache is large",
+   "where": "differs",
+   "detail": "A says that with long contexts or large batches, reading the cache at every step makes memory bandwidth the bottleneck, and names cache reads as the cause. B says only that decoding is 'often' limited by memory bandwidth. B hedges the claim and does not tie it explicitly to reading the cache each step.",
+   "correct": "yes"
+  }
+ ],
+ "p10": [],
+ "p11": [
+  {
+   "claim": "What the naive implementation recomputes at each step, and how many tokens that covers",
+   "where": "differs",
+   "detail": "A says step t recomputes only the keys and values for all t previous tokens, so projection work grows quadratically over length n. B says the naive approach reruns the whole forward pass over the entire sequence, redoing the work for the t − 1 tokens already processed, so total work over n steps grows quadratically.",
+   "correct": "yes"
+  },
+  {
+   "claim": "Why a token's K and V never change during generation",
+   "where": "differs",
+   "detail": "A says that under causal masking a token's K and V depend only on tokens at or before it. B gives the underlying cause: under causal masking the token's hidden states at every layer depend only on itself and earlier tokens, so the K and V derived from them are fixed once computed.",
+   "correct": "yes"
+  },
+  {
+   "claim": "The KV cache's memory footprint makes decoding memory-bandwidth bound",
+   "where": "only A",
+   "detail": "B says the cache can dominate GPU memory but does not say decoding becomes memory-bandwidth bound.",
+   "correct": "yes"
+  },
+  {
+   "claim": "vLLM is an example of paged allocation for the KV cache",
+   "where": "only A",
+   "detail": "Both versions mention paged allocation, but only A names vLLM (PagedAttention) as the example.",
+   "correct": "yes"
+  }
+ ],
+ "p12": [
+  {
+   "claim": "The tree in step 3 predicts the residuals from the input features",
+   "where": "only A",
+   "detail": "A says the tree predicts residuals 'from the input features'; B only says 'fit a small tree to predict those residuals' and does not name the inputs.",
+   "correct": "yes"
+  },
+  {
+   "claim": "The loss for which the residual equals the negative gradient",
+   "where": "differs",
+   "detail": "A gives the loss as ½(target − prediction)², which makes the residual exactly the negative gradient. B says only 'squared error'. Without the ½ factor, the negative gradient of (y − F)² is 2(y − F), which is proportional to the residual, not equal to it.",
+   "correct": "unclear"
+  },
+  {
+   "claim": "Fitting to pseudo-residuals is what lets one algorithm handle many tasks",
+   "where": "only B",
+   "detail": "B adds that fitting each tree to the loss's negative gradient is what makes the method general across tasks. A does not say this.",
+   "correct": "yes"
+  },
+  {
+   "claim": "A smaller learning rate with more trees generalizes better",
+   "where": "differs",
+   "detail": "A says this 'usually' holds. B states it without qualification. The hedged version is accurate. The unqualified version overstates it, because the improvement is typical but not guaranteed.",
+   "correct": "unclear"
+  },
+  {
+   "claim": "What causes overfitting and what counters it",
+   "where": "differs",
+   "detail": "A says too many rounds or too-deep trees overfit, and that subsampling the rows helps counter this. B says tree depth, number of rounds and subsampling (type not specified) limit overfitting. A names row subsampling specifically; B's 'subsampling' could also cover column subsampling.",
+   "correct": "yes"
+  }
+ ],
+ "p13": [],
+ "p14": [],
+ "p15": [
+  {
+   "claim": "In the worked example, `l o` and `o w` tie at 5 occurrences, and the tie is broken by taking `l o`",
+   "where": "only A",
+   "detail": "A says the two pairs tie at 5 and `l o` is chosen. B says only that `l o` is the most frequent pair at 5, without mentioning the tie.",
+   "correct": "yes"
+  },
+  {
+   "claim": "Training can start from words split into bytes as well as characters",
+   "where": "only B",
+   "detail": "B says words start split into characters '(or bytes)'. A mentions only characters in the training section and brings in bytes only in the byte-level section.",
+   "correct": "yes"
+  },
+  {
+   "claim": "Pair counts are recomputed after each merge",
+   "where": "only A",
+   "detail": "A says to merge the top pair, record it, and 'recount' before repeating. B describes counting once and then merging repeatedly, without stating that counts are updated.",
+   "correct": "yes"
+  },
+  {
+   "claim": "Steps when encoding `lowest`",
+   "where": "differs",
+   "detail": "A gives `l o w e s t` → `lo w e s t` → `low e s t` → `lowe s t`. B gives `l o w e s t` → `low e s t` → `lowe s t`, leaving out the intermediate `lo w e s t` produced by the first merge. Applying the merges in order does pass through `lo w e s t`.",
+   "correct": "yes"
+  }
+ ],
+ "p16": [
+  {
+   "claim": "Stacking a third 3×3 stride-1 convolution gives a 7×7 receptive field",
+   "where": "only B",
+   "detail": "B extends the stacking example to a third layer (7×7). A stops at two layers (5×5).",
+   "correct": "yes"
+  },
+  {
+   "claim": "With dilation d, the (k − 1) term in the receptive-field update is replaced by d(k − 1)",
+   "where": "only B",
+   "detail": "B gives how dilation changes the recurrence. A does not mention dilation.",
+   "correct": "yes"
+  }
+ ]
+}
