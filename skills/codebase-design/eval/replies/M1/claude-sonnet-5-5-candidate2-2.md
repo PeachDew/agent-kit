@@ -1,0 +1,5 @@
+The GAN experiment now logs the gradient norm every 50 steps, and regression logs none. I ran both: `python -m experiments.gan` printed lines like `trainer step 50 grad_norm 0.4888` at steps 50, 100, 150 and so on. `python -m experiments.regression` printed zero `grad_norm` lines. I didn't commit anything.
+
+The training loop in `trainer.py` is shared, so I added an optional `grad_norm_every=None` argument to `train()`. When it's set, `train()` logs the global L2 norm of all gradients at that interval. `experiments/gan.py` passes `grad_norm_every=50`, and `regression.py` is unchanged. Changing the interval or turning it on for another experiment only means changing that argument.
+
+The norm is taken over all four parameters together: the generator's `g_mu` and `g_log_sigma` and the discriminator's `d_w` and `d_b`. The generator and discriminator get no separate norms, since the loop treats them as one parameter set. If you want them split, say so.

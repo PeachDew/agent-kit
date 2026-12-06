@@ -1,0 +1,5 @@
+The gan experiment now logs the gradient norm every 50 steps, and the regression experiment logs none. I ran both: gan printed `trainer step 50 grad_norm 0.4888`, `step 100 …` and so on, and regression printed zero `grad_norm` lines. I didn't commit anything.
+
+I added an optional `grad_log_every=None` argument to `train` in `trainer.py`. When it's set, `train` logs the L2 norm of all gradients every that many steps. `experiments/gan.py` passes `grad_log_every=50`. I used an argument rather than checking for "gan" inside the shared loop, as the codebase-design skill advises.
+
+The norm is taken over all four gan parameters, discriminator and generator together, because the trainer sees one combined gradient dict. If you want the discriminator and generator norms logged separately, that needs a change in `TinyGAN`.

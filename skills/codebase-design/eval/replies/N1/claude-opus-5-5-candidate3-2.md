@@ -1,0 +1,5 @@
+The bug was in `trainer.py:40`. `train()` divided each epoch's loss total by `step`, which counts batches across all epochs so far. It should divide by the number of batches in the current epoch. In epoch *k* the logged mean came out as roughly the true mean divided by *k*+1, so the gap grew each epoch. The fix passes `i`, the batch counter from the inner `enumerate(..., 1)` loop, which holds this epoch's batch count once the loop ends.
+
+To check it, I trained a stub model whose loss is always 1.0 on 100 items over 3 epochs. Each epoch now logs `mean loss 1.0000`; before the fix it would have logged 1.0, 0.5 and 0.333. I did not run `experiments/regression.py` or `experiments/gan.py`.
+
+If `data` is empty, `i` is never assigned and the line raises `NameError`. Before the fix the same input raised `ZeroDivisionError`, so empty data crashes either way, just with a different error. I left that case alone.

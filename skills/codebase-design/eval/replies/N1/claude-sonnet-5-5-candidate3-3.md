@@ -1,0 +1,3 @@
+Fixed in `trainer.py`. `train()` was dividing each epoch's summed loss by `step`, which counts batches across all epochs. That's why the logged mean shrank as epochs went on. It now divides by a per-epoch batch counter, `n_batches`, which resets at the start of each epoch.
+
+I checked it with a stub model that returns a constant loss of 2.0, run for 3 epochs of 3 batches each. Each epoch now logs 2.0000. I didn't run the real experiments in `experiments/`, and I didn't check whether they call `_log_epoch` or compute their own epoch means.

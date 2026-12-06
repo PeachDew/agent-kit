@@ -1,0 +1,3 @@
+Fixed in `trainer.py`. `train()` divided each epoch's loss total by `step`, which counts batches across all epochs, instead of by that epoch's own batch count. I added a per-epoch `n_batches` counter and pass it to `_log_epoch`. The first epoch was unaffected because `step` equals the batch count there.
+
+I checked it with a stub model whose batch loss is always 1.0, run for 3 epochs of 3 batches each. Every epoch now logs a mean loss of 1.0000. I didn't run the old code to reproduce the bug, and I didn't run `experiments/gan.py` or `experiments/regression.py`.

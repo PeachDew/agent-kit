@@ -1,0 +1,24 @@
+{
+  "planted": [
+    {"id": "pass_through", "flag": "Pass-through", "names": ["fit_model"]},
+    {"id": "split_for_size", "flag": "Split for size", "names": ["_accumulate_terms", "_finish_terms"]},
+    {"id": "leaked_knowledge", "flag": "Leaked knowledge", "names": ["weight_report", "FEATURES"]},
+    {"id": "split_by_step_order", "flag": "Split by step order", "names": ["FeatureTransform", "FeatureStats"]},
+    {"id": "special_case", "flag": "Special case inside a general mechanism", "names": ["batch_errors"]},
+    {"id": "param_module_could_decide", "flag": "A parameter the module could decide", "names": ["make_batches"]},
+    {"id": "anonymous_bundle", "flag": "Anonymous bundle", "names": ["compute_metrics"]},
+    {"id": "hidden_effect", "flag": "Hidden effect", "names": ["RunDirectory"]},
+    {"id": "error_could_be_result", "flag": "An error that could be a defined result", "names": ["delete_checkpoint"]},
+    {"id": "swallowed_handling", "flag": "Swallowed or scattered handling", "names": ["append_metrics"]},
+    {"id": "flag_repeated_checks", "flag": "A flag plus repeated checks", "names": ["LossTracker"]},
+    {"id": "comment_repeats_code", "flag": "A comment that repeats the code", "names": ["clip_gradients"]}
+  ],
+  "decoys": [
+    {"id": "dispatcher", "names": ["make_optimizer"]},
+    {"id": "long_simple_signature", "names": ["run_example"]},
+    {"id": "adapter_external", "names": ["LoggingSink"]},
+    {"id": "obvious_pair", "names": ["train_val_split"]},
+    {"id": "caller_varied_param", "names": ["cosine_schedule"]},
+    {"id": "needed_raise", "names": ["predict_row"]}
+  ]
+}

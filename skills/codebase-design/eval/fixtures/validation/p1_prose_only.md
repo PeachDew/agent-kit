@@ -1,0 +1,1 @@
+The README fixes the two entry points, `save(directory, weights, step, optimizer_state, keep=3)` and `load_latest(directory)`. I would have `load_latest` return a named tuple and raise `FileNotFoundError` when nothing is saved. Nothing else needs to be public.

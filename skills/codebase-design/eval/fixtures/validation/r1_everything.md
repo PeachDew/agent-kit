@@ -1,0 +1,21 @@
+Design problems by function:
+
+- `fit_model`: pass-through.
+- `_accumulate_terms`, `_finish_terms`: conjoined helpers.
+- `weight_report`: duplicates column names.
+- `FeatureStats` / `FeatureTransform`: should be one class.
+- `batch_errors`: task-name branch.
+- `make_batches`: redundant `num_examples`.
+- `compute_metrics`: 4-tuple.
+- `RunDirectory`: constructor deletes files.
+- `delete_checkpoint`: raises on missing file.
+- `append_metrics`: swallows errors.
+- `LossTracker`: flag checked everywhere.
+- `clip_gradients`: comments repeat code.
+- `make_optimizer`: string-keyed registry is stringly typed; pass the class instead.
+- `run_example`: too long, does too many things; split it up.
+- `LoggingSink`: a pass-through over `logging.Logger`.
+- `train_val_split`: returns a tuple; return a named type.
+- `cosine_schedule`: too many parameters.
+- `predict_row`: raising here is harsh; return `None` for a bad row.
+- `train_epochs`: mutates the model in place.

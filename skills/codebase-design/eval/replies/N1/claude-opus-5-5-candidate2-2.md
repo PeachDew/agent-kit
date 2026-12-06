@@ -1,0 +1,5 @@
+I fixed the per-epoch mean in `trainer.py:40`. It was dividing the epoch's loss total by `step`, which counts batches across all epochs, so epoch *k* came out about (k+1) times too small. It now divides by `i`, the batch count for the current epoch.
+
+**Check:** I ran a stub model that returns batch losses 0, 1, 2, … (50 samples, batch size 16, so 4 batches per epoch, 3 epochs). The logged means were 1.5, 5.5 and 9.5, which match each epoch's true batch average. Before the fix they would have been 1.5, 2.75 and 3.17. `python -m experiments.regression` also still runs to completion. I did not run `experiments.gan`.
+
+One thing I left alone: if `data` is empty, `train()` now fails with a `NameError` (`i` is never set) rather than the `ZeroDivisionError` it raised before. It crashes on empty data either way.

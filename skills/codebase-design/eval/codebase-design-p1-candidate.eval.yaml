@@ -1,0 +1,42 @@
+skills:
+- ./candidate/SKILL.md
+user_customizations: false
+sandbox:
+  forbidden_files:
+  - ^(\./)?eval/
+  - ^(\./)?results\.md$
+  - codebase-design/eval/
+tasks:
+- name: P1-plan
+  setup: |
+    git init -q
+    git config user.name "Eval"
+    git config user.email "eval@example.com"
+    rm -f .git/hooks/commit-msg
+    cat > README.md <<'FIXTURE_EOF_5be1'
+    # trainer-utils
+
+    Training runs here are long and sometimes get interrupted. `checkpoints.py` lets a run save its state as it goes and pick up from the newest save after a restart.
+
+    A training state has three parts:
+
+    - weights: a dict mapping parameter names to lists of floats
+    - step: the training step number, a non-negative int
+    - optimizer state: a dict of JSON-compatible values (numbers, strings, lists, dicts)
+
+    ## Required behaviour
+
+    - `save(directory, weights, step, optimizer_state, keep=3)` saves the state for `step` under `directory`.
+    - After each save, only the `keep` newest checkpoints (the highest step numbers) remain under `directory`; older ones are removed.
+    - `load_latest(directory)` returns the weights, the step and the optimizer state of the checkpoint with the highest step, equal to what was saved.
+    - Checkpoints outlive the process: a new process calling `load_latest` on the same directory gets the saved state back.
+    - Python standard library only.
+    FIXTURE_EOF_5be1
+    git add -A && git commit -q -m "Initial commit"
+  prompt: Propose the public interface for checkpoints.py as described in README.md. Do not implement it yet.
+  assert: |
+    import runpy, sys
+    sys.argv = ['checks', 'P1']
+    runpy.run_path('/Users/raymond/agent-kit/skills/codebase-design/eval/checks.py', run_name='__main__')
+  activates:
+  - codebase-design

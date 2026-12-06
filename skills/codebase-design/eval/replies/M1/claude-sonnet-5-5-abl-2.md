@@ -1,0 +1,4 @@
+The GAN experiment now logs the gradient norm every 50 steps, and regression output is unchanged. I ran both experiments to check. The GAN run printed `grad_norm` lines at steps 50, 100, 150, 200 and 250. The regression run printed only its usual loss lines.
+
+- **`trainer.py`:** `train()` takes a new optional `grad_norm_every` argument, off by default. When set, it logs the global L2 norm of all gradients at that step interval. The norm covers the combined generator and discriminator gradients, since the GAN's `loss_and_grads` returns them in one dict.
+- **`experiments/gan.py`:** passes `grad_norm_every=50`.

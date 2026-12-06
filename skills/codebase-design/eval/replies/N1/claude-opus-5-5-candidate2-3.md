@@ -1,0 +1,5 @@
+I fixed the per-epoch mean loss. At the end of each epoch, `train()` was dividing that epoch's summed loss by `step`, which counts batches across all epochs so far. From epoch 1 on, the divisor was too large, and it grew every epoch. The fix in `trainer.py:32-41` counts batches within each epoch and divides by that instead. The `enumerate` counter was already there but unused, so I named it `n_batches` and passed it to `_log_epoch`.
+
+**Check:** I recorded every batch loss during a 3-epoch run of the regression experiment and averaged each epoch's losses myself. The averages match the logged values exactly: 0.4406, 0.0106, 0.0106. The GAN experiment also runs and logs plausible values, but I didn't recompute its averages separately.
+
+If `data` is empty, `train()` still raises `ZeroDivisionError` when it logs the epoch mean, the same as before this change.
