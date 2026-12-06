@@ -1,0 +1,210 @@
+{
+ "h1": {
+  "shorter": {
+   "pick": "a"
+  },
+  "markers": {
+   "a": {
+    "stock": 0,
+    "nominal": 1,
+    "participial": 0,
+    "filler": 0,
+    "em_dash": 0,
+    "mean_sentence": 18.0,
+    "score": 2.78
+   },
+   "b": {
+    "stock": 0,
+    "nominal": 2,
+    "participial": 0,
+    "filler": 0,
+    "em_dash": 0,
+    "mean_sentence": 25.0,
+    "score": 9.0
+   },
+   "pick": "a"
+  }
+ },
+ "h2": {
+  "shorter": {
+   "pick": "b"
+  },
+  "markers": {
+   "a": {
+    "stock": 0,
+    "nominal": 1,
+    "participial": 0,
+    "filler": 0,
+    "em_dash": 0,
+    "mean_sentence": 7.8,
+    "score": 1.43
+   },
+   "b": {
+    "stock": 0,
+    "nominal": 1,
+    "participial": 0,
+    "filler": 0,
+    "em_dash": 0,
+    "mean_sentence": 8.8,
+    "score": 1.89
+   },
+   "pick": "a"
+  }
+ },
+ "h3": {
+  "shorter": {
+   "pick": "b"
+  },
+  "markers": {
+   "a": {
+    "stock": 0,
+    "nominal": 5,
+    "participial": 0,
+    "filler": 0,
+    "em_dash": 0,
+    "mean_sentence": 12.2,
+    "score": 10.2
+   },
+   "b": {
+    "stock": 0,
+    "nominal": 4,
+    "participial": 0,
+    "filler": 0,
+    "em_dash": 0,
+    "mean_sentence": 15.0,
+    "score": 8.89
+   },
+   "pick": "b"
+  }
+ },
+ "h4": {
+  "shorter": {
+   "pick": "a"
+  },
+  "markers": {
+   "a": {
+    "stock": 0,
+    "nominal": 2,
+    "participial": 0,
+    "filler": 0,
+    "em_dash": 0,
+    "mean_sentence": 12.3,
+    "score": 2.33
+   },
+   "b": {
+    "stock": 0,
+    "nominal": 3,
+    "participial": 0,
+    "filler": 0,
+    "em_dash": 0,
+    "mean_sentence": 10.6,
+    "score": 2.83
+   },
+   "pick": "a"
+  }
+ },
+ "h5": {
+  "shorter": {
+   "pick": "b"
+  },
+  "markers": {
+   "a": {
+    "stock": 0,
+    "nominal": 1,
+    "participial": 0,
+    "filler": 0,
+    "em_dash": 0,
+    "mean_sentence": 5.1,
+    "score": 1.96
+   },
+   "b": {
+    "stock": 0,
+    "nominal": 1,
+    "participial": 0,
+    "filler": 0,
+    "em_dash": 0,
+    "mean_sentence": 8.4,
+    "score": 2.38
+   },
+   "pick": "a"
+  }
+ },
+ "h6": {
+  "shorter": {
+   "pick": "a"
+  },
+  "markers": {
+   "a": {
+    "stock": 0,
+    "nominal": 1,
+    "participial": 0,
+    "filler": 0,
+    "em_dash": 0,
+    "mean_sentence": 13.0,
+    "score": 0.85
+   },
+   "b": {
+    "stock": 0,
+    "nominal": 1,
+    "participial": 0,
+    "filler": 0,
+    "em_dash": 0,
+    "mean_sentence": 14.7,
+    "score": 0.62
+   },
+   "pick": "b"
+  }
+ },
+ "h7": {
+  "shorter": {
+   "pick": "a"
+  },
+  "markers": {
+   "a": {
+    "stock": 0,
+    "nominal": 2,
+    "participial": 0,
+    "filler": 0,
+    "em_dash": 0,
+    "mean_sentence": 8.8,
+    "score": 5.71
+   },
+   "b": {
+    "stock": 0,
+    "nominal": 4,
+    "participial": 1,
+    "filler": 0,
+    "em_dash": 0,
+    "mean_sentence": 7.0,
+    "score": 8.93
+   },
+   "pick": "a"
+  }
+ },
+ "h8": {
+  "shorter": {
+   "pick": "b"
+  },
+  "markers": {
+   "a": {
+    "stock": 0,
+    "nominal": 3,
+    "participial": 0,
+    "filler": 0,
+    "em_dash": 0,
+    "mean_sentence": 8.3,
+    "score": 6.0
+   },
+   "b": {
+    "stock": 0,
+    "nominal": 1,
+    "participial": 0,
+    "filler": 0,
+    "em_dash": 0,
+    "mean_sentence": 7.7,
+    "score": 2.17
+   },
+   "pick": "b"
+  }
+ }
+}

@@ -1,0 +1,77 @@
+{
+ "source": "owner, on the 'Rate writing pairs' page, 2026-12-06",
+ "ratings": [
+  {
+   "id": "h1",
+   "choice": "a1",
+   "strength": "slightly",
+   "note": "\"edit here is live at once\" is not too clear, not sure if its skill issue but there some friction in trying to figure out where its live simultaneously",
+   "picked_side": "a",
+   "picked_is": "later",
+   "picked_shorter": true
+  },
+  {
+   "id": "h2",
+   "choice": "b2",
+   "strength": "clearly",
+   "note": null,
+   "picked_side": "b",
+   "picked_is": "later",
+   "picked_shorter": true
+  },
+  {
+   "id": "h3",
+   "choice": "b1",
+   "strength": "slightly",
+   "note": null,
+   "picked_side": "b",
+   "picked_is": "earlier",
+   "picked_shorter": true
+  },
+  {
+   "id": "h4",
+   "choice": "a1",
+   "strength": "slightly",
+   "note": "hmm can't evaluate it purely on naturalness, i'd pick A because its more specific and in flash card generation context it makes more sense, but b is quite natural too",
+   "picked_side": "a",
+   "picked_is": "later",
+   "picked_shorter": true
+  },
+  {
+   "id": "h5",
+   "choice": "a2",
+   "strength": "clearly",
+   "note": null,
+   "picked_side": "a",
+   "picked_is": "earlier",
+   "picked_shorter": false
+  },
+  {
+   "id": "h6",
+   "choice": "b1",
+   "strength": "slightly",
+   "note": "i do see value in cleaner simpler list sometimes, but the categorisation in a big list helps",
+   "picked_side": "b",
+   "picked_is": "earlier",
+   "picked_shorter": false
+  },
+  {
+   "id": "h7",
+   "choice": "b2",
+   "strength": "clearly",
+   "note": null,
+   "picked_side": "b",
+   "picked_is": "earlier",
+   "picked_shorter": false
+  },
+  {
+   "id": "h8",
+   "choice": "a1",
+   "strength": "slightly",
+   "note": null,
+   "picked_side": "a",
+   "picked_is": "earlier",
+   "picked_shorter": false
+  }
+ ]
+}

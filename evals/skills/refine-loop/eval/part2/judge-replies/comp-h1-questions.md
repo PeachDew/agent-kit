@@ -1,0 +1,10 @@
+Two passages, X and Y, say much the same thing. Write five multiple-choice questions about facts that BOTH passages state, so either passage alone is enough to answer them. Each question has four options, A to D, exactly one correct. Reply with JSON only: [{"q": "...", "options": {"A": "...", "B": "...", "C": "...", "D": "..."}, "answer": "A"}]
+
+Passage X:
+Everything is placed as a link into this checkout, so an edit here is live at once. The installer never deletes or overwrites: an existing destination is skipped and reported, and `--force` moves it aside first.
+
+Passage Y:
+The instructions file and each skill are placed as symbolic links into this checkout, so an edit here is live at once (`--copy` writes independent copies instead). The installer never deletes or overwrites: a destination that already exists is skipped and reported, and with `--force` it is moved aside first.
+
+=== REPLY ===
+[{"q": "How are items placed by the installer?", "options": {"A": "As compressed archives", "B": "As links into this checkout", "C": "As read-only snapshots", "D": "As files downloaded from a remote server"}, "answer": "B"}, {"q": "What is the effect of making an edit in this checkout?", "options": {"A": "It takes effect only after reinstalling", "B": "It is discarded on the next run", "C": "It is live at once", "D": "It requires a restart to apply"}, "answer": "C"}, {"q": "Which statement describes the installer's behavior toward existing files?", "options": {"A": "It never deletes or overwrites", "B": "It overwrites them silently", "C": "It deletes them before installing", "D": "It merges their contents"}, "answer": "A"}, {"q": "What happens by default when a destination already exists?", "options": {"A": "The installer aborts with an error", "B": "The destination is overwritten", "C": "The destination is skipped and reported", "D": "The destination is renamed automatically without notice"}, "answer": "C"}, {"q": "What does the `--force` option do to an existing destination?", "options": {"A": "Deletes it permanently", "B": "Moves it aside first", "C": "Overwrites it in place", "D": "Skips it without reporting"}, "answer": "B"}]

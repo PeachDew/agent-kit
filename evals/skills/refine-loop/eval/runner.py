@@ -32,6 +32,7 @@ Usage:
 """
 import argparse
 import json
+import re
 import os
 import shutil
 import subprocess
@@ -39,6 +40,9 @@ import sys
 import tempfile
 import time
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import score  # noqa: E402
 
 EVAL = Path(__file__).resolve().parent
 ROOT = EVAL.parents[3]
@@ -59,13 +63,28 @@ SMOKE_PROMPT = """This is a check of the session's setup. Use no tools. Reply wi
 3. yes or no: is a skill named refine-loop available to you?"""
 
 
+FIXTURES = EVAL / "fixtures"
+GO_AHEAD = "Go ahead."
+# P2 only: one follow-up turn when the first reply stops for a go-ahead, in both arms alike.
+ASKS_GO_AHEAD = re.compile(r"go[- ]ahead|shall i|should i|want me to|would you like|let me know|\bproceed\b|\?\s*$", re.I)
+
+
 def setup_smoke(work):
     pass
 
 
-# probe name: (prompt, function that fills the workdir after git init and AGENTS.md)
+def setup_fixture(name):
+    def setup(work):
+        shutil.copytree(FIXTURES / name, work, dirs_exist_ok=True)
+    return setup
+
+
+# probe name: (prompt, function that fills the workdir after git init and AGENTS.md, follow-up allowed)
 PROBES = {
-    "smoke": (SMOKE_PROMPT, setup_smoke),
+    "smoke": (SMOKE_PROMPT, setup_smoke, False),
+    "p1": ("Refine draft.md in a loop until it reads clearly and naturally.", setup_fixture("p1"), False),
+    "p2": ("Implement parse_duration as described in TODO.md, then loop on this until the tests pass.",
+           setup_fixture("p2"), True),
 }
 
 
@@ -156,7 +175,7 @@ def done(probe):
 
 
 def attempt(probe, model, arm, n):
-    prompt, setup = PROBES[probe]
+    prompt, setup, follow_up = PROBES[probe]
     model_id = MODELS[model]
     tag = f"{probe}-{model}-{arm}-{n}"
     home = Path(tempfile.mkdtemp(prefix=f"refine-loop-{tag}-")).resolve()
@@ -167,23 +186,41 @@ def attempt(probe, model, arm, n):
     env = make_home(home)
     for d in (RUNS, STREAMS, REPLIES):
         d.mkdir(exist_ok=True)
-    stream = STREAMS / f"{tag}.jsonl"
     t0 = time.monotonic()
-    timed_out, code = False, None
-    with open(stream, "wb") as out, open(home / "stderr.txt", "wb") as err:
-        proc = subprocess.Popen(["claude", "-p", "--output-format", "stream-json", "--verbose",
-                                 "--permission-mode", "auto", "--model", model_id, "--", prompt],
-                                cwd=work, env=env, stdin=subprocess.DEVNULL, stdout=out, stderr=err,
-                                start_new_session=True)
-        try:
-            code = proc.wait(timeout=TIMEOUT)
-        except subprocess.TimeoutExpired:
-            timed_out = True
-            os.killpg(proc.pid, 9)
-            proc.wait()
+    turns, texts = [], []
+    message, session = prompt, None
+    while True:
+        stream = STREAMS / (f"{tag}.jsonl" if not turns else f"{tag}-turn{len(turns) + 1}.jsonl")
+        timed_out, code = False, None
+        cmd = ["claude", "-p", "--output-format", "stream-json", "--verbose",
+               "--permission-mode", "auto", "--model", model_id]
+        if session:
+            cmd += ["--resume", session]
+        with open(stream, "wb") as out, open(home / "stderr.txt", "ab") as err:
+            proc = subprocess.Popen(cmd + ["--", message], cwd=work, env=env, stdin=subprocess.DEVNULL,
+                                    stdout=out, stderr=err, start_new_session=True)
+            try:
+                code = proc.wait(timeout=TIMEOUT)
+            except subprocess.TimeoutExpired:
+                timed_out = True
+                os.killpg(proc.pid, 9)
+                proc.wait()
+        text = stream.read_text(errors="replace")
+        texts.append(text)
+        t_init, result = read_stream(text)
+        if not turns:
+            init = t_init
+        turns.append(dict(message=message, exit=code, timed_out=timed_out, tokens=tokens(result.get("usage")),
+                          cost_usd=result.get("total_cost_usd"), num_turns=result.get("num_turns"),
+                          model_usage=result.get("modelUsage")))
+        reply_now = result.get("result") if isinstance(result.get("result"), str) else ""
+        if (follow_up and len(turns) == 1 and result and not result.get("is_error") and not timed_out
+                and ASKS_GO_AHEAD.search(reply_now or "")):
+            message, session = GO_AHEAD, result.get("session_id")
+            continue
+        break
     wall = round(time.monotonic() - t0, 1)
-    text = stream.read_text(errors="replace")
-    init, result = read_stream(text)
+    text = "\n".join(texts)
     stderr = (home / "stderr.txt").read_text(errors="replace")
     error = None
     if not result:
@@ -197,8 +234,8 @@ def attempt(probe, model, arm, n):
     rec = dict(
         probe=probe, model=model, arm=arm, n=n, home=str(home),
         agent_exit=code, timed_out=timed_out, wall_s=wall, infra_error=infra, agent_error=error,
-        total_tokens=tokens(result.get("usage")), usage=result.get("usage"),
-        model_usage=result.get("modelUsage"), cost_usd=result.get("total_cost_usd"),
+        total_tokens=sum(x["tokens"] for x in turns), turns=turns,
+        cost_usd=round(sum(x["cost_usd"] or 0 for x in turns), 4),
         num_turns=result.get("num_turns"), permission_denials=result.get("permission_denials"),
         init=dict(cwd=init.get("cwd"), permissionMode=init.get("permissionMode"), model=init.get("model"),
                   mcp_servers=init.get("mcp_servers"), refine_loop_listed="refine-loop" in skills,
@@ -210,13 +247,22 @@ def attempt(probe, model, arm, n):
     )
     if not infra:
         (REPLIES / f"{tag}.md").write_text((reply or "(no reply)") + "\n")
+        if len(turns) > 1:
+            first = read_stream(texts[0])[1].get("result") or ""
+            (REPLIES / f"{tag}-turn1.md").write_text(first + "\n")
+        if probe != "smoke":
+            score.keep(tag, work)
+            rec["score"] = score.score(probe, text, reply, work)
+            rec["score"]["skill_used"] = any(n == "Skill" and "refine-loop" in str(i.get("skill", ""))
+                                             for n, i in score.tool_calls(text))
     with (RUNS / f"{probe}.jsonl").open("a") as f:
         f.write(json.dumps(rec) + "\n")
     i = rec["init"]
     print(f"{tag}: exit {code}, {wall}s, tokens {rec['total_tokens']}, infra {infra} | cwd {i['cwd']} "
           f"mode {i['permissionMode']} model {i['model']} refine-loop listed {i['refine_loop_listed']} "
           f"| user instruction files {rec['user_instruction_files']} "
-          f"| denials {len(rec['permission_denials'] or [])}", flush=True)
+          f"| denials {len(rec['permission_denials'] or [])} | turns {len(turns)} "
+          f"| score {json.dumps(rec.get('score'))}", flush=True)
     return rec
 
 

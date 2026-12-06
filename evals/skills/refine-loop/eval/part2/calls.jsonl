@@ -1,0 +1,6 @@
+{"tag": "cloze-h1-a", "model": "claude-sonnet-5-5", "tokens": 2909, "cost_usd": 0.0092749, "wall_s": 2.5, "error": null, "tools": []}
+{"tag": "cloze-h1-b", "model": "claude-sonnet-5-5", "tokens": 2941, "cost_usd": 0.0094509, "wall_s": 3.1, "error": null, "tools": []}
+{"tag": "comp-h1-questions", "model": "claude-opus-5-5", "tokens": 3639, "cost_usd": 0.0303298, "wall_s": 8.1, "error": null, "tools": []}
+{"tag": "comp-h1-a", "model": "claude-sonnet-5-5", "tokens": 3202, "cost_usd": 0.0103989, "wall_s": 2.5, "error": null, "tools": []}
+{"tag": "comp-h1-b", "model": "claude-sonnet-5-5", "tokens": 3226, "cost_usd": 0.0104949, "wall_s": 2.6, "error": null, "tools": []}
+{"tag": "pair-h1-ab", "model": "claude-opus-5-5", "tokens": 3148, "cost_usd": 0.0208938, "wall_s": 2.8, "error": null, "tools": []}
