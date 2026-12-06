@@ -228,4 +228,4 @@ What Test B cannot show:
 - The page showed the Markdown source, not rendered text. The owner noted that agent output is usually read formatted, so the ratings may not match how the texts would be read in use.
 - The loop under test is the agent refining its own text in the same session, as the prompt asks. A loop with an outside judge was not tested; Part 2 found none to use.
 
-Cost of tests A and B together: 6,363,400 tokens, $9.03 as reported (Test A $3.71 with the setup check; Test B $4.66 for the sessions and $0.66 for the fact comparison).
+Cost of tests A and B together: 6,561,393 tokens (Test A 3,132,725; Test B 3,428,668), $9.03 as reported (Test A $3.71 with the setup check; Test B $4.66 for the sessions and $0.66 for the fact comparison).
