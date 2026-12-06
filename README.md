@@ -104,6 +104,9 @@ and tell me what should change. Do not edit AGENTS.md or anything under skills/.
 5. Fill in the Reviewed column of the ledger and add a dated section to each
    results.md you reran. Propose every other change and wait for my decision.
 
+6. Compare services/core.txt with AGENTS.md and list any rule the two word
+   differently.
+
 Skills to recheck: the core set, plus <optional skills I still use>.
 If something cannot be run, say so and why. A check that could not run is not
 a pass.
@@ -119,6 +122,7 @@ This step has not been run yet. The earlier evals were built on a tool (caliper)
 | `skills/<name>/` | One skill per directory, only what ships |
 | `install.sh` | The installer |
 | `failures.md` | The inbox of things that went wrong in use |
+| `services/` | The owner's custom instructions for chat and research services (Claude on the web, Perplexity): a shared core and one layer per service |
 | `docs/substrate-ledger.md` | Why each rule exists, how it is checked, and what each test found |
 | `evals/skills/<name>/` | How each skill was measured: `results.md` with the decision, and the tasks and checks behind it |
 | `evals/substrate/probes.md` | The tests for `AGENTS.md`: task, rule tested, pass condition |
