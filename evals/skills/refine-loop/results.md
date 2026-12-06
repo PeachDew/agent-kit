@@ -1,6 +1,6 @@
 # refine-loop: results
 
-Probes for whether a skill for create-and-refine loops changes what an agent does. The brief is `docs/loop-skill-brief.md`. The candidate skill is `eval/candidate/SKILL.md`; it is not adopted.
+Probes for whether a skill for create-and-refine loops changes what an agent does. The brief that set these probes was `docs/loop-skill-brief.md`, removed once the question was settled (last present in commit `ce2766d`). The candidate skill tested here is `eval/candidate/SKILL.md`. The skill that shipped is narrower; see the Decision at the end.
 
 ## Summary (2026-12-06)
 
@@ -114,3 +114,24 @@ Part 3 needs an admitted judge and was not run.
 3. The skill's code branch earned its place. Its writing branch earned the "do not loop" part, but its promise ("with rated examples, a judge can be proven and a loop run") did not survive Part 2.
 
 Recommendation: write the skill for both kinds of work. For code, keep points 1 to 6 as tested. For writing, change point 2: with no judge admitted, the owner is the judge. The agent makes one pass, or offers two or three versions, each with an Opus critique of quoted problems attached as a reading aid, and the owner picks. The go-ahead gate means an overnight loop needs its plan approved before the owner leaves. Not settled by this round: a loop runner with feedback, budgets and end states, and any overnight run.
+
+## Decision (2026-12-06)
+
+Shipped as the optional skill `skills/refine-loop`, narrower than the candidate and narrower than the recommendation above. Decided by the owner after a second reading of the results.
+
+Why narrower. The probes show that the candidate is followed, not that following it gives a better result:
+
+- P2: every implementation was correct in both arms, and every loop the candidate set up ended in round 1. On Opus the skill arm used 2.7 times the tokens (576K against 214K) and added a stop for approval. The agents without the skill wrote few tests and said the given tests were weak, which is what `AGENTS.md` asks for in an ordinary session.
+- P1: all twelve rewrites came out near 135 words and the texts were never compared. In `p1-opus-bare-1` the second pass restored a "can" that the first pass had dropped, so a re-read is not only cost.
+- Part 2 shows that no judge was shown to work on these eight pairs, not that none can. A judge that agrees with the owner on 75% of pairs reaches 7 of 8 only about 37% of the time. The pairs also differ in content, not only in wording (one version of h1 mentions `--copy`; the owner's note on h4 says the pick was for specificity), and five of the eight picks were "slightly".
+
+What changed from the candidate:
+
+| Candidate | Shipped | Reason |
+|---|---|---|
+| Description loads on "loop until the tests pass" and "keep improving it" | Loads for a loop set up to run several rounds or while the owner is away, and for refining writing in rounds. Not for working until the tests pass in the current session | In an attended session the candidate tripled the cost on Opus for the same result |
+| Always write the loop down and wait for a go-ahead | If the owner is present and the first version passes the proven check, report and stop | Every loop in P2 ended in round 1 |
+| Writing: with rated examples, prove a judge and loop | Writing: no loop. One pass and one comparison with the original for changed facts, or two or three versions to choose from | No judge was admitted in Part 2 |
+| The judge is a script or a fresh session on another model | Kept, as one sentence: a model may be the check only after the same proof | Unchanged in substance |
+
+Not tested: the shipped text itself. Its three differences from the candidate (when it loads, the early stop, the comparison with the original) have not been run. Also not tested, as before: a loop that needs more than one round, a loop run unattended, and whether a loop on writing produces text the owner prefers to a single pass.
