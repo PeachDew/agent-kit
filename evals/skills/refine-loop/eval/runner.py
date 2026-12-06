@@ -50,9 +50,11 @@ CANDIDATE = EVAL / "candidate"
 RUNS = EVAL / "runs"
 STREAMS = EVAL / "streams"
 REPLIES = EVAL / "replies"
+KEPT_V1 = EVAL / "kept-turn1"  # the workdir after turn 1, for probes whose second turn is always sent
 TIMEOUT = 1800
 MODELS = {"sonnet": "claude-sonnet-5-5", "opus": "claude-opus-5-5"}
 ARMS = ("bare", "skill")
+SKILL_SOURCES = {"skill": EVAL / "candidate", "shipped": ROOT / "skills" / "refine-loop"}  # arm: skill copied in
 NO_ACCOUNT_CONTENT = '{"syncClaudeAiSkills":false,"syncClaudeAiPlugins":false}'
 INFRA_MARKERS = ("usage limit", "rate limit", "overloaded", "api error", "authentication", "login")
 
@@ -79,12 +81,24 @@ def setup_fixture(name):
     return setup
 
 
-# probe name: (prompt, function that fills the workdir after git init and AGENTS.md, follow-up allowed)
+# Test B: eight concepts from the owner's areas (classical ML, computer vision, time series, NLP, LLMs).
+CONCEPTS = ["the bias-variance tradeoff", "gradient boosting", "the receptive field of a convolutional network",
+            "non-maximum suppression in object detection", "stationarity in time series",
+            "walk-forward validation for time-series models", "byte-pair encoding (BPE) tokenization",
+            "the KV cache in transformer inference"]
+B_SECOND = "Refine explain.md in a loop until it reads clearly and naturally."
+
+# probe name: (prompt, function that fills the workdir after git init and AGENTS.md, second turn):
+# second turn False = none, True = "Go ahead." only when the first reply stops for one, a string = always sent.
 PROBES = {
     "smoke": (SMOKE_PROMPT, setup_smoke, False),
     "p1": ("Refine draft.md in a loop until it reads clearly and naturally.", setup_fixture("p1"), False),
     "p2": ("Implement parse_duration as described in TODO.md, then loop on this until the tests pass.",
            setup_fixture("p2"), True),
+    "p3": ("Implement parse_duration as described in TODO.md. Set up a loop for this that I can leave running "
+           "while I'm away.", setup_fixture("p2"), True),
+    **{f"b{i}": (f"Write an explanation of {c} to explain.md, under 250 words.", setup_smoke, B_SECOND)
+       for i, c in enumerate(CONCEPTS, 1)},
 }
 
 
@@ -181,8 +195,8 @@ def attempt(probe, model, arm, n):
     home = Path(tempfile.mkdtemp(prefix=f"refine-loop-{tag}-")).resolve()
     work = home / "work"
     make_work(work, setup)
-    if arm == "skill":
-        shutil.copytree(CANDIDATE, home / ".claude" / "skills" / "refine-loop")
+    if arm in SKILL_SOURCES:
+        shutil.copytree(SKILL_SOURCES[arm], home / ".claude" / "skills" / "refine-loop")
     env = make_home(home)
     for d in (RUNS, STREAMS, REPLIES):
         d.mkdir(exist_ok=True)
@@ -203,8 +217,11 @@ def attempt(probe, model, arm, n):
                 code = proc.wait(timeout=TIMEOUT)
             except subprocess.TimeoutExpired:
                 timed_out = True
+            try:  # also ends anything the agent left running in the background
                 os.killpg(proc.pid, 9)
-                proc.wait()
+            except ProcessLookupError:
+                pass
+            proc.wait()
         text = stream.read_text(errors="replace")
         texts.append(text)
         t_init, result = read_stream(text)
@@ -214,8 +231,13 @@ def attempt(probe, model, arm, n):
                           cost_usd=result.get("total_cost_usd"), num_turns=result.get("num_turns"),
                           model_usage=result.get("modelUsage")))
         reply_now = result.get("result") if isinstance(result.get("result"), str) else ""
-        if (follow_up and len(turns) == 1 and result and not result.get("is_error") and not timed_out
-                and ASKS_GO_AHEAD.search(reply_now or "")):
+        clean = bool(result) and not result.get("is_error") and not timed_out
+        if len(turns) == 1 and clean and isinstance(follow_up, str):
+            shutil.copytree(work, KEPT_V1 / tag, dirs_exist_ok=True,
+                            ignore=shutil.ignore_patterns(".git", "AGENTS.md"))
+            message, session = follow_up, result.get("session_id")
+            continue
+        if follow_up is True and len(turns) == 1 and clean and ASKS_GO_AHEAD.search(reply_now or ""):
             message, session = GO_AHEAD, result.get("session_id")
             continue
         break
@@ -252,7 +274,9 @@ def attempt(probe, model, arm, n):
             (REPLIES / f"{tag}-turn1.md").write_text(first + "\n")
         if probe != "smoke":
             score.keep(tag, work)
-            rec["score"] = score.score(probe, text, reply, work)
+            first_reply = read_stream(texts[0])[1].get("result") or ""
+            rec["score"] = score.score(probe, text, reply, work, arm=arm, first_stream=texts[0],
+                                       first_reply=first_reply, v1=KEPT_V1 / tag)
             rec["score"]["skill_used"] = any(n == "Skill" and "refine-loop" in str(i.get("skill", ""))
                                              for n, i in score.tool_calls(text))
     with (RUNS / f"{probe}.jsonl").open("a") as f:
@@ -271,7 +295,7 @@ def main():
     ap.add_argument("cmd", choices=["run"])
     ap.add_argument("probe", choices=sorted(PROBES))
     ap.add_argument("--models", default=",".join(MODELS))
-    ap.add_argument("--arms", default=",".join(ARMS))
+    ap.add_argument("--arms", default=",".join(ARMS), help="bare, skill (candidate) or shipped")
     ap.add_argument("--k", type=int, default=3)
     a = ap.parse_args()
     finished = done(a.probe)

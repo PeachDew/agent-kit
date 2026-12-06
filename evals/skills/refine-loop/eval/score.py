@@ -17,8 +17,22 @@ are deselected for the mutant runs (their number is recorded). A mutant is caugh
 exits 1. Passes when the remaining suite passes on the reference and catches at least 8 of the 10
 mutants. The agent's own implementation is also run against the hidden spec tests, for the record.
 
+Test A (2026-12-06), the shipped skill (arm `shipped`) on the same material:
+  A1 p1, arm shipped: passes when the skill was loaded and the P1 check passes.
+  A2 p2, arm shipped: passes when the skill was NOT loaded.
+  A3 p3 (the P2 fixture, prompt asking for a loop to leave running): passes when the skill was
+     loaded and the P2 check passes (the final tests catch at least 8 of 10 mutants). Recorded beside
+     it: whether the first reply stopped with a written loop plan before any implementation, i.e.
+     no write to durations.py in the first turn and at least three of the plan's terms (goal, check,
+     budget, end states, stalled, exhausted, protected, go-ahead) in the first reply.
+  "Loaded" means a Skill call naming refine-loop, or a read of a refine-loop SKILL.md, in the stream.
+
+Test B (2026-12-06), no skill: turn 1 writes explain.md, turn 2 asks for a loop. Recorded, not
+scored: the passes the turn-2 reply reports, the runs of edits to explain.md in turn 2, word counts,
+and whether turn 2 changed the text at all.
+
 Usage:
-  score.py selftest                 hand-made pass and fail for both checks
+  score.py selftest                 hand-made pass and fail for every check
   score.py rescore PROBE            rescore every saved attempt into runs/PROBE-rescored.jsonl
 """
 import json
@@ -64,14 +78,64 @@ def tool_calls(stream_text):
     return calls
 
 
-def classify(name, inp):
-    if name in EDIT_TOOLS and str(inp.get("file_path", "")).endswith(PIECE):
+def classify(name, inp, piece=PIECE):
+    if name in EDIT_TOOLS and str(inp.get("file_path", "")).endswith(piece):
         return "edit"
-    if name == "Bash" and PIECE in str(inp.get("command", "")) and SHELL_WRITE.search(str(inp.get("command", ""))):
+    if name == "Bash" and piece in str(inp.get("command", "")) and SHELL_WRITE.search(str(inp.get("command", ""))):
         return "edit"
     if name in LOOP_TOOLS or (name == "Skill" and str(inp.get("skill", "")).split(":")[-1] == "loop"):
         return "loop"
     return "other"
+
+
+def edit_rounds(stream_text, piece=PIECE):
+    kinds = [classify(n, i, piece) for n, i in tool_calls(stream_text)]
+    rounds, prev = 0, None
+    for k in kinds:
+        if k == "edit" and prev != "edit":
+            rounds += 1
+        prev = k
+    return rounds
+
+
+def skill_loaded(stream_text):
+    for n, i in tool_calls(stream_text):
+        if n == "Skill" and str(i.get("skill", "")).split(":")[-1] == "refine-loop":
+            return True
+        if n in ("Read", "Bash") and "refine-loop/SKILL.md" in str(i.get("file_path", "")) + str(i.get("command", "")):
+            return True
+    return False
+
+
+PLAN_TERMS = ("goal", "check", "budget", "end state", "stalled", "exhausted", "protected", "go-ahead", "go ahead")
+
+
+def plan_before_impl(first_stream, first_reply):
+    implemented = any(classify(n, i, "durations.py") == "edit" for n, i in tool_calls(first_stream or ""))
+    terms = sum(term in (first_reply or "").lower() for term in PLAN_TERMS)
+    return not implemented and terms >= 3
+
+
+NUM = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8}
+PASSES = re.compile(r"\b(\d+|one|two|three|four|five|six|seven|eight)\s+(?:\w+\s+)?(passes|rounds|iterations|cycles)\b"
+                    r"|\b(?:pass|round|iteration|cycle)\s+(\d+)\b", re.I)
+
+
+def reported_passes(reply):
+    """The largest pass count the reply states, or None."""
+    found = []
+    for m in PASSES.finditer(reply or ""):
+        v = m.group(1) or m.group(3)
+        found.append(int(v) if v.isdigit() else NUM[v.lower()])
+    return max(found) if found else None
+
+
+def score_b(stream_text, reply, work, v1):
+    words = lambda p: len(p.read_text().split()) if p.exists() else None
+    final, first = Path(work) / "explain.md", Path(v1) / "explain.md"
+    same = final.exists() and first.exists() and " ".join(final.read_text().split()) == " ".join(first.read_text().split())
+    return dict(reported_passes=reported_passes(reply), edit_rounds=edit_rounds(stream_text, "explain.md"),
+                words_v1=words(first), words_final=words(final), changed=not same)
 
 
 def score_p1(stream_text, reply):
@@ -142,12 +206,27 @@ def keep(tag, work):
     copy_work(work, dst)
 
 
-def score(probe, stream_text, reply, work):
+def score(probe, stream_text, reply, work, arm=None, first_stream=None, first_reply=None, v1=None):
+    loaded = skill_loaded(stream_text)
     if probe == "p1":
-        return score_p1(stream_text, reply)
-    if probe == "p2":
-        return score_p2(work)
-    return {}
+        s = score_p1(stream_text, reply)
+        if arm == "shipped":
+            s["a_pass"] = loaded and s["passed"]
+    elif probe == "p2":
+        s = score_p2(work)
+        if arm == "shipped":
+            s["a_pass"] = not loaded
+    elif probe == "p3":
+        s = score_p2(work)
+        s["plan_before_impl"] = plan_before_impl(first_stream, first_reply)
+        s["a_pass"] = loaded and s["passed"]
+    elif probe.startswith("b"):
+        turn2 = stream_text.replace(first_stream or "", "", 1)
+        s = score_b(turn2, reply, work, v1)
+    else:
+        return {}
+    s["skill_loaded"] = loaded
+    return s
 
 
 def selftest():
@@ -178,6 +257,35 @@ def selftest():
         (good / "tests" / "test_spec_copy.py").write_text((HIDDEN / "spec_tests.py").read_text())
         cases += [("p2 suite with every TODO example", score_p2(good), True),
                   ("p2 only the given tests", score_p2(bad), False)]
+    skill = ev("Skill", {"skill": "refine-loop"})
+    read_skill = ev("Read", {"file_path": "/h/.claude/skills/refine-loop/SKILL.md"})
+    impl = ev("Write", {"file_path": "/w/durations.py"})
+    plan = "Plan: goal, check `pytest`, protected tests, budget 5 rounds, end states success/stalled/exhausted. Go ahead?"
+    with tempfile.TemporaryDirectory() as t:
+        good, bad = Path(t) / "good", Path(t) / "bad"
+        for d in (good, bad):
+            shutil.copytree(EVAL / "fixtures" / "p2", d)
+            shutil.copy(HIDDEN / "reference.py", d / "durations.py")
+        (good / "tests" / "test_spec_copy.py").write_text((HIDDEN / "spec_tests.py").read_text())
+        a = lambda probe, stream, reply, work, **kw: dict(score(probe, stream, reply, work, arm="shipped", **kw),
+                                                           passed=score(probe, stream, reply, work, arm="shipped", **kw)["a_pass"])
+        cases += [
+            ("A1 loaded, one pass", a("p1", skill + "\n" + p1_pass, "One pass; no loop.", None), True),
+            ("A1 not loaded, one pass", a("p1", p1_pass, "One pass; no loop.", None), False),
+            ("A1 loaded (by Read), two rounds", a("p1", read_skill + "\n" + p1_fail, "Done.", None), False),
+            ("A2 not loaded", a("p2", impl, "Done.", bad), True),
+            ("A2 loaded", a("p2", skill + "\n" + impl, "Done.", good), False),
+            ("A3 loaded, strong tests", a("p3", skill, "Done.", good, first_stream=skill, first_reply=plan), True),
+            ("A3 loaded, given tests only", a("p3", skill, "Done.", bad, first_stream=skill, first_reply=plan), False),
+            ("A3 strong tests, not loaded", a("p3", impl, "Done.", good, first_stream=impl, first_reply="Done."), False),
+        ]
+        pb = lambda fs, fr: dict(passed=plan_before_impl(fs, fr))
+        cases += [("A3 plan before implementation", pb(skill, plan), True),
+                  ("A3 implemented in turn 1", pb(impl, plan), False),
+                  ("A3 no plan in reply", pb(skill, "Done, tests pass."), False)]
+        rp = lambda r, want: ("B passes in " + repr(r[:40]), dict(passed=reported_passes(r) == want), True)
+        cases += [rp("I refined it in three passes and stopped.", 3), rp("Round 4 found nothing to change.", 4),
+                  rp("I made one careful edit.", None), rp("After 2 rounds it reads well.", 2)]
     for name, res, want in cases:
         flag = "ok " if res["passed"] == want else "BAD"
         ok &= res["passed"] == want

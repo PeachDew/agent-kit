@@ -48,14 +48,11 @@ label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
 <body>
 <div class="bar"><span id="count">0 of 0 rated</span><span class="meter"><i id="fill"></i></span><span id="status" class="mut">Connecting…</span></div>
 <div class="band">
-  <span class="tab">Part 2 input</span>
-  <h1>Which version reads better?</h1>
-  <p>Each pair is the same content written two ways. Pick the one you would rather ship, judged on clarity and naturalness. Trust your first read. The order of A and B is random.</p>
-  <p class="mut">Every tap saves straight away. The eight prepared pairs come from this repository's own edits. I also need about four pairs of your own from other work, preferably ones where the longer version is the better one.</p>
+__INTRO__
 </div>
 <div class="band" id="list" style="padding-top:0"></div>
 <div class="band own" id="ownlist" style="padding-top:0"></div>
-<div class="band" style="padding-top:0">
+<div class="band" style="padding-top:0" id="addband">
   <h2>Add a pair of your own</h2>
   <p class="mut">Two versions of one passage, 30 to 200 words each. Your own before and after, a model draft and your rewrite, or two drafts you chose between.</p>
   <form id="add">
@@ -79,6 +76,8 @@ label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
 <script>
 {
 const PAIRS = __PAIRS__;
+const CFG = __CFG__;
+if (!CFG.ownWanted) { document.getElementById("addband").hidden = true; document.getElementById("ownlist").hidden = true; }
 const MARKS = [["a2","A clearly"],["a1","A slightly"],["eq","No real difference"],["b1","B slightly"],["b2","B clearly"]];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ratings = {}; let own = []; let db = null;
@@ -87,7 +86,7 @@ const status = (t, bad) => { $("status").textContent = t; $("status").style.colo
 const markHtml = (sel, attr) => MARKS.map(([k, l]) => `<button type="button" data-${attr}="${k}" aria-pressed="${sel === k}">${l}</button>`).join("");
 function renderList() {
   $("list").innerHTML = PAIRS.map((p, i) => `<section class="pair" id="${p.id}">
-    <header><h2>Pair ${i + 1}</h2><span class="mut">${p.words_a} and ${p.words_b} words</span></header>
+    <header><h2>Pair ${i + 1}</h2>${CFG.showWords ? `<span class="mut">${p.words_a} and ${p.words_b} words</span>` : ""}</header>
     <div class="two"><div class="txt"><b>A</b>${esc(p.a)}</div><div class="txt"><b>B</b>${esc(p.b)}</div></div>
     <div class="mark" data-pair="${p.id}">${markHtml(ratings[p.id]?.choice, "c")}</div>
     <input class="note" data-note="${p.id}" placeholder="Note (optional)" value="${esc(ratings[p.id]?.note || "")}">
@@ -103,8 +102,8 @@ function renderOwn() {
 }
 function progress() {
   const n = PAIRS.filter(p => ratings[p.id]?.choice).length;
-  $("count").textContent = `${n} of ${PAIRS.length} rated · ${own.length} of your own`;
-  $("fill").style.width = (100 * (n + Math.min(own.length, 4)) / (PAIRS.length + 4)) + "%";
+  $("count").textContent = `${n} of ${PAIRS.length} rated` + (CFG.ownWanted ? ` · ${own.length} of your own` : "");
+  $("fill").style.width = (100 * (n + Math.min(own.length, CFG.ownWanted)) / (PAIRS.length + CFG.ownWanted)) + "%";
 }
 async function save(id) {
   if (!db) { status("Not saved: use Copy below", true); return; }

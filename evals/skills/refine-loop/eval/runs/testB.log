@@ -1,0 +1,1 @@
+b1-sonnet-bare-1: exit 0, 32.8s, tokens 162140, infra False | cwd /tmp/refine-loop-b1-sonnet-bare-1-u0hdeikd/work mode auto model claude-sonnet-5-5 refine-loop listed False | user instruction files [] | denials 0 | turns 2 | score {"reported_passes": 2, "edit_rounds": 3, "words_v1": 247, "words_final": 248, "changed": true, "skill_loaded": false, "skill_used": false}
