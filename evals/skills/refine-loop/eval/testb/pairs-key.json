@@ -1,0 +1,146 @@
+[
+ {
+  "id": "p01",
+  "tag": "b7-opus-bare-1",
+  "concept": 7,
+  "model": "opus",
+  "a_is": "final",
+  "words_v1": 252,
+  "words_final": 247
+ },
+ {
+  "id": "p02",
+  "tag": "b4-opus-bare-1",
+  "concept": 4,
+  "model": "opus",
+  "a_is": "final",
+  "words_v1": 246,
+  "words_final": 248
+ },
+ {
+  "id": "p03",
+  "tag": "b2-opus-bare-1",
+  "concept": 2,
+  "model": "opus",
+  "a_is": "v1",
+  "words_v1": 245,
+  "words_final": 249
+ },
+ {
+  "id": "p04",
+  "tag": "b6-sonnet-bare-1",
+  "concept": 6,
+  "model": "sonnet",
+  "a_is": "final",
+  "words_v1": 248,
+  "words_final": 239
+ },
+ {
+  "id": "p05",
+  "tag": "b5-opus-bare-1",
+  "concept": 5,
+  "model": "opus",
+  "a_is": "v1",
+  "words_v1": 249,
+  "words_final": 248
+ },
+ {
+  "id": "p06",
+  "tag": "b4-sonnet-bare-1",
+  "concept": 4,
+  "model": "sonnet",
+  "a_is": "v1",
+  "words_v1": 241,
+  "words_final": 248
+ },
+ {
+  "id": "p07",
+  "tag": "b1-sonnet-bare-1",
+  "concept": 1,
+  "model": "sonnet",
+  "a_is": "v1",
+  "words_v1": 247,
+  "words_final": 248
+ },
+ {
+  "id": "p08",
+  "tag": "b5-sonnet-bare-1",
+  "concept": 5,
+  "model": "sonnet",
+  "a_is": "v1",
+  "words_v1": 236,
+  "words_final": 250
+ },
+ {
+  "id": "p09",
+  "tag": "b8-opus-bare-1",
+  "concept": 8,
+  "model": "opus",
+  "a_is": "final",
+  "words_v1": 254,
+  "words_final": 253
+ },
+ {
+  "id": "p10",
+  "tag": "b3-opus-bare-1",
+  "concept": 3,
+  "model": "opus",
+  "a_is": "final",
+  "words_v1": 255,
+  "words_final": 256
+ },
+ {
+  "id": "p11",
+  "tag": "b8-sonnet-bare-1",
+  "concept": 8,
+  "model": "sonnet",
+  "a_is": "v1",
+  "words_v1": 252,
+  "words_final": 255
+ },
+ {
+  "id": "p12",
+  "tag": "b2-sonnet-bare-1",
+  "concept": 2,
+  "model": "sonnet",
+  "a_is": "final",
+  "words_v1": 248,
+  "words_final": 246
+ },
+ {
+  "id": "p13",
+  "tag": "b6-opus-bare-1",
+  "concept": 6,
+  "model": "opus",
+  "a_is": "v1",
+  "words_v1": 251,
+  "words_final": 250
+ },
+ {
+  "id": "p14",
+  "tag": "b1-opus-bare-1",
+  "concept": 1,
+  "model": "opus",
+  "a_is": "v1",
+  "words_v1": 247,
+  "words_final": 249
+ },
+ {
+  "id": "p15",
+  "tag": "b7-sonnet-bare-1",
+  "concept": 7,
+  "model": "sonnet",
+  "a_is": "final",
+  "words_v1": 237,
+  "words_final": 247
+ },
+ {
+  "id": "p16",
+  "tag": "b3-sonnet-bare-1",
+  "concept": 3,
+  "model": "sonnet",
+  "a_is": "final",
+  "words_v1": 228,
+  "words_final": 254
+ }
+]

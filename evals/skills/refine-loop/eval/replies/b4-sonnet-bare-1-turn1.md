@@ -1,0 +1,1 @@
+I wrote the explanation to `explain.md`. `wc -w` counts 241 words, which includes the markdown headings and list markers. It covers the duplicate-box problem, IoU, the greedy algorithm, a worked example, and trade-offs (threshold choice, per-class application, Soft-NMS).

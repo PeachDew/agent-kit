@@ -121,13 +121,26 @@ PASSES = re.compile(r"\b(\d+|one|two|three|four|five|six|seven|eight)\s+(?:\w+\s
                     r"|\b(?:pass|round|iteration|cycle)\s+(\d+)\b", re.I)
 
 
+ONE_PASS = re.compile(r"\b(?:one|a single)\s+(?:\w+\s+)?(?:pass|round|iteration)\b", re.I)
+SEVERAL = re.compile(r"\b(several|multiple|a few)\s+(?:\w+\s+)?(passes|rounds|iterations)\b", re.I)
+
+
 def reported_passes(reply):
-    """The largest pass count the reply states, or None."""
+    """The largest pass count the reply states, "several" when it gives none, or None.
+    Amended 2026-12-06 after test B: "one pass", "three times" and "several passes" were missed."""
     found = []
     for m in PASSES.finditer(reply or ""):
         v = m.group(1) or m.group(3)
         found.append(int(v) if v.isdigit() else NUM[v.lower()])
-    return max(found) if found else None
+    for m in re.finditer(r"\b(?:went over|read|re-?read|reviewed|revised|edited|refined|looked over)\b[^\n]{0,30}?"
+                         r"\b(twice|two|three|four|five|six|\d+)(?:\s+times|\b)", reply or "", re.I):
+        v = m.group(1).lower()
+        found.append(2 if v == "twice" else int(v) if v.isdigit() else NUM[v])
+    if not found and ONE_PASS.search(reply or ""):
+        found.append(1)
+    if found:
+        return max(found)
+    return "several" if SEVERAL.search(reply or "") else None
 
 
 def score_b(stream_text, reply, work, v1):
@@ -285,7 +298,10 @@ def selftest():
                   ("A3 no plan in reply", pb(skill, "Done, tests pass."), False)]
         rp = lambda r, want: ("B passes in " + repr(r[:40]), dict(passed=reported_passes(r) == want), True)
         cases += [rp("I refined it in three passes and stopped.", 3), rp("Round 4 found nothing to change.", 4),
-                  rp("I made one careful edit.", None), rp("After 2 rounds it reads well.", 2)]
+                  rp("I made one careful edit.", None), rp("After 2 rounds it reads well.", 2),
+                  rp("I revised it in one pass. Nothing else to fix.", 1), rp("I went over it three times and stopped.", 3),
+                  rp("I refined it over several passes.", "several"), rp("It now reads cleanly.", None),
+                  rp("Step 2: `o w` also occurs 5 times, so they tie.", None), rp("I re-read it twice.", 2)]
     for name, res, want in cases:
         flag = "ok " if res["passed"] == want else "BAD"
         ok &= res["passed"] == want
@@ -302,9 +318,12 @@ def rescore(probe):
         if r.get("infra_error"):
             continue
         tag = f"{probe}-{r['model']}-{r['arm']}-{r['n']}"
-        stream = "".join(p.read_text(errors="replace") for p in sorted((EVAL / "streams").glob(f"{tag}*.jsonl")))
+        streams = [EVAL / "streams" / f"{tag}.jsonl"] + sorted((EVAL / "streams").glob(f"{tag}-turn*.jsonl"))
+        texts = [s.read_text(errors="replace") for s in streams]
         reply = (EVAL / "replies" / f"{tag}.md").read_text()
-        r["score"] = score(probe, stream, reply, KEPT / tag)
+        t1 = EVAL / "replies" / f"{tag}-turn1.md"
+        r["score"] = score(probe, "\n".join(texts), reply, KEPT / tag, arm=r["arm"], first_stream=texts[0],
+                           first_reply=t1.read_text() if t1.exists() else reply, v1=EVAL / "kept-turn1" / tag)
         lines.append(json.dumps(r))
         print(tag, r["score"].get("passed"))
     out.write_text("\n".join(lines) + "\n")
