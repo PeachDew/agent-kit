@@ -67,7 +67,7 @@ The kit improves from what goes wrong in real use, and it is rechecked when the 
 snag "steer: plan cached prices in Redis, moved it to SQLite because Redis is going away (mine)"
 ```
 
-`snag` appends one dated line to `failures.md` from any directory. To install it on a machine, copy the one-line function from the top of `failures.md` into the shell profile, open a new shell, and check with `type snag`. Away from a terminal, edit `failures.md` directly. The tags are explained in that file.
+`snag` appends one dated line to `failures.md` from any directory. With no text it opens `failures.md` in an editor, as a reminder of what to write. To install it on a machine, copy the function from the top of `failures.md` into the shell profile, open a new shell, and check with `type snag`. Away from a terminal, edit `failures.md` directly. The tags are explained in that file.
 
 **2. Read the inbox when it has a handful of entries.** Give an agent this:
 

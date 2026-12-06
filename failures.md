@@ -21,7 +21,15 @@ Anything else needs no tag.
 To add a line from any directory, put this in the shell profile once. It finds this checkout through the link the installer made, so it works only when the kit was installed as links (the default).
 
 ```bash
-snag() { printf -- '- %s | %s | %s\n' "$(date +%F)" "$(basename "$PWD")" "$*" >> "$(dirname "$(readlink ~/.claude/CLAUDE.md)")/failures.md"; }
+snag() {
+  local file="$(dirname "$(readlink ~/.claude/CLAUDE.md)")/failures.md"
+  if [ $# -eq 0 ]; then
+    # No text: open the inbox, whose top explains what to write and the tags.
+    if command -v nvim >/dev/null; then nvim "$file"; else sh -c '${EDITOR:-less} "$1"' _ "$file"; fi
+    return
+  fi
+  printf -- '- %s | %s | %s\n' "$(date +%F)" "$(basename "$PWD")" "$*" >> "$file"
+}
 ```
 
 ```bash
@@ -29,6 +37,8 @@ snag "steer: plan cached prices in Redis, moved it to SQLite because Redis is go
 ```
 
 Quote the text, so that an apostrophe or a question mark does not confuse the shell. Away from a terminal, edit this file directly.
+
+Run `snag` with no text to open this file, in Neovim when it is installed and otherwise in `$EDITOR`, to reread the format and tags before writing an entry.
 
 ## Entries
 
