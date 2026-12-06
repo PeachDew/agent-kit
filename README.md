@@ -1,154 +1,128 @@
 # agent-kit
 
-One always-on instructions file (`AGENTS.md`) and a set of skills, written to work in any coding agent and with any model provider. Every part is kept only if a measurement shows it changes what the agent does, or the owner wants it as a preference.
+One always-on instructions file (`AGENTS.md`) and a set of skills, written to work in any coding agent with any model provider. A part stays only if a run showed it changes what the agent does, or the owner wants it as a preference.
 
-## Layout
+This page says what is in the kit, why each part is there, and how to keep it good. How it was built is in `docs/history.md`.
 
-| Path | What it is |
-|---|---|
-| `AGENTS.md` | The always-on rules. Names no tool, skill, or path, so it works before anything else is installed |
-| `docs/substrate-ledger.md` | Why each rule exists, how it is checked, and what each probe run found |
-| `docs/substrate-triage.md` | Record of how the earlier `CLAUDE.md` was reduced to `AGENTS.md` |
-| `install.sh` | Installs the instructions file and the skills for a harness, as links into this checkout |
-| `skills/<name>/` | One skill per directory, only what ships: `SKILL.md`, its scripts and references |
-| `evals/skills/<name>/` | Everything used to measure that skill: eval specs, `results.md`, and `eval/` (builders, fixtures, answer keys, candidate versions, replies, metrics) |
-| `docs/research/` | Research notes supplied by the owner, kept as received |
-| `evals/substrate/probes.md` | The catalogue of probes for `AGENTS.md`: task, rule tested, pass condition |
-| `evals/substrate/` | Builders that generate eval specs, plus the replies and metrics of each round |
-
-## The flow
-
-```mermaid
-flowchart TD
-    A["1. Eval harness<br/>prove a with/without comparison works"] --> B["2. AGENTS.md<br/>triage, probe, freeze"]
-    B --> C["3. Skills<br/>each one through the gate below"]
-    C --> D["4. Activation<br/>one command installs the kit in a new environment"]
-    D --> E["5. Orchestration<br/>multi-step workflows, measured the same way"]
-    E --> F["6. Upkeep<br/>rerun the probes at each model or harness change"]
-    F -.->|"a real failure becomes a new probe"| B
-    F -.->|"a real failure becomes a new probe"| C
-```
-
-| Step | Status | What it produces |
-|---|---|---|
-| 1. Eval harness | Done | Caliper runs a task with and without a component, in a fresh context, several times |
-| 2. `AGENTS.md` | Done. Frozen as v1 on 2026-12-06 (git tag `agents-v1`) | The file, the ledger, and reusable probes |
-| 3. Skills | Done for the ten existing skills (2026-12-06): five in the core set, five optional | Each existing skill kept, trimmed, rewritten, or dropped, with the numbers behind the call |
-| 4. Activation | Done. Installer tested against an empty home directory; the owner's Claude Code setup switched to it on 2026-12-06 | `install.sh` |
-| 5. Orchestration | Closed by the owner on 2026-12-06 as "nothing more needed for now". One piece exists, the optional skill `task-plan` (a plan file and a controller). Reopened only from an entry in `failures.md` | Workflows built from files and headless runs, so they do not depend on one harness |
-| 6. Upkeep | Ongoing | A `failures.md` inbox; probes rerun when the model or harness changes |
-
-`AGENTS.md` was settled before the skills because every skill is measured on top of it. Changing the file later would change every skill's baseline.
-
-## Step 3: what happens to each skill
-
-The question for a skill is the same as for a rule: does the agent do something better with it than without it, and is that worth what it costs?
-
-```mermaid
-flowchart TD
-    T["Write 3 to 5 tasks the skill is for,<br/>each with a check"] --> B{"Without the skill,<br/>AGENTS.md v1 only:<br/>does the agent already pass?"}
-    B -->|"yes"| X["Not needed for this model.<br/>Drop the skill, keep the tasks as a check"]
-    B -->|"no"| S{"With the skill:<br/>does it pass?"}
-    S -->|"no"| R["Rewrite the skill, or drop it"]
-    S -->|"yes"| L{"Does it load on its own<br/>when the task calls for it,<br/>and stay out otherwise?"}
-    L -->|"no"| Dsc["Fix the description,<br/>which is what triggers loading"]
-    Dsc --> L
-    L -->|"yes"| P["Make it portable:<br/>no harness paths,<br/>standard frontmatter only"]
-    P --> Tr["Trim: remove a section, rerun.<br/>If results hold, it stays out"]
-    Tr --> K["Keep. Record the result"]
-```
-
-So yes to both readings: a skill's value is measured first, and its format and size are improved second, only for skills that pass the first test.
-
-What is measured for each skill:
-
-| Measure | Meaning |
-|---|---|
-| Pass rate without and with | The skill's effect. No difference means no reason to keep it |
-| Activation rate | How often the agent loads the skill unprompted on a task that needs it |
-| Tokens per passed attempt | What the skill costs for each success |
-
-Skills fall into three kinds, and the check differs:
-
-| Kind | Example | How it is checked |
-|---|---|---|
-| Format or procedure with a right answer | `conventional-commits`, `task-plan` | A deterministic check on the output |
-| Judgment | `codebase-design`, `test-vetting` | A judge model with a rubric, calibrated against the owner's own picks on a blind sample |
-| Personal workflow | `obsidian-vault`, `upgrade-mode`, `flashcard`, `grilling`, `context7-docs`, `aiml-salience-scan`, `ml-relevancy-check` | A deterministic check that it loads when asked for, follows its procedure, and stays out of an unrelated request. The run without the skill shows which parts the agent already does unaided |
-
-First result, from step 1: with `conventional-commits`, 12 of 12 attempts passed; without it, 3 of 12. It loaded unprompted in 3 of 3.
-
-## Who decides which output is better
-
-| Kind of question | Who or what decides |
-|---|---|
-| Has a checkable outcome (the tests catch a seeded bug; a follow-up change touches one file) | A deterministic check. Preferred wherever one can be built |
-| Technical judgment with no single checkable outcome | A judge model that is not the model under test, blind to which arm produced the output, with a rubric fixed before any output is seen |
-| Taste (how a reply reads to the owner, its length) | The owner, on a blind sample |
-
-The rubric for technical judgment carries two criteria from the owner: prefer what makes the work most efficient and focused, and between a comfortable option and a better one that asks the reader to learn something, prefer the better one. The deciding cases are written up with reasons in each skill's `evals/skills/<name>/results.md`, so the owner can read why a verdict went the way it did.
-
-## Step 4: installing
+## Install
 
 ```bash
-./install.sh                 # Claude Code, the core skills
-./install.sh pi --all-skills # pi, every skill
-./install.sh all --dry-run   # show what would happen for every harness
+./install.sh                  # Claude Code, the core skills
+./install.sh all --all-skills # Claude Code and pi, every skill
+./install.sh all --dry-run    # show what would happen
 ```
 
-The instructions file and each skill are placed as symbolic links into this checkout, so an edit here is live at once (`--copy` writes independent copies instead). The installer never deletes or overwrites: a destination that already exists is skipped and reported, and with `--force` it is moved aside first.
-
-Two sets of skills. The core set is installed by default: `conventional-commits`, `test-vetting`, `codebase-design`, `grilling`, `upgrade-mode`. The rest are optional (`--all-skills`). Four serve personal routines (`obsidian-vault`, `flashcard`, `aiml-salience-scan`, `ml-relevancy-check`). The fifth, `context7-docs`, routes a requested documentation lookup through one service; without it the agent looks the documentation up on the web. The sixth, `task-plan`, is the orchestration piece described under step 5. Optional skills are re-measured at a model change only while in use.
+Everything is placed as a link into this checkout, so an edit here is live at once. The installer never deletes or overwrites: an existing destination is skipped and reported, and `--force` moves it aside first.
 
 | Harness | Instructions file | Skills |
 |---|---|---|
 | Claude Code | `~/.claude/CLAUDE.md` (it has no user-level `AGENTS.md`) | `~/.claude/skills/<name>` |
 | pi | `~/.pi/agent/AGENTS.md` | `~/.pi/agent/skills/<name>` |
 
-## Step 5: orchestration, what the evidence allows
+## What is in it
 
-The design follows the research notes in `docs/research/2026-12-06-orchestration.md` and this kit's own runs.
+### `AGENTS.md`
 
-| Question | What is known | What the kit does |
-|---|---|---|
-| Several agents in roles, or one? | Controlled comparisons are mixed, and on one coding benchmark every multi-agent arrangement scored below the single agent | Start from one agent. Add a second only where a run shows it helps |
-| Plan before building? | A maintained plan cut cost by about 30% on strong models with no gain in success. Whether a separate planning context adds anything is not isolated | Plan when the work has several dependent parts, not for every edit |
-| A separate reviewer in a fresh context? | No clean equal-budget experiment found. In this kit's runs a bare reviewer already found 11.7 to 12 of 12 planted design problems | Treat as an experiment, not a default |
-| When to start a fresh context? | No validated length threshold | At a work boundary, with a written hand-off; not at a token count |
-| Limits on what an agent may do | An instruction did not stop an unasked deletion in this kit's runs (ledger, 2026-12-06) | Enforce limits in the harness's permission settings, outside the prompt |
+The rules the agent follows on every task. It names no tool, skill, or path, so it works before anything else is installed.
 
-The baseline is built: the skill `task-plan`. The agent writes a plan file (`plans/<name>.toml`) of small tasks, each with a goal, a scope, an acceptance condition and a check command, and writes the acceptance tests itself before any work starts. A controller script (`skills/task-plan/scripts/run.py`, standard library only) then starts one fresh agent per task through the harness's non-interactive mode, and runs each check itself. A task passes only if its check passes and no protected file (the acceptance tests, the plan) was changed. The controller stops at the first task that does not pass, resumes from there on the next run, never retries on its own and never commits. Its run records live outside the repository. Only a Claude Code adapter exists; `reference/controller.md` in the skill says how to add one.
+| Section | What it asks for |
+|---|---|
+| Finish with evidence | Say something works only after checking it in this session, report failures with their real output, and work from the files as they are now |
+| Do what was asked, no more | The smallest change, few tests, never get around a failing check, and confirm before anything hard to undo |
+| Know what you know | Say how sure you are, give one recommendation, follow the owner on preferences and reality on facts, and disagree when there are grounds |
+| Planning | Do not build while the owner is still weighing ideas, state the assumptions a plan rests on, and write down what must outlast the conversation |
+| Explaining | Explain so the owner could explain it to someone else: the problem before the concept, how it works, a worked example where one fits |
+| Writing to the user | Precise wording and standard terms instead of simplifying, the form the content calls for, no filler |
+| Writing for other readers | Comments, commits, and docs make sense to someone who never saw the conversation |
 
-What the measurement showed (Sonnet, three attempts per arm, a four-part feature request scored by hidden tests; full tables in `evals/skills/task-plan/results.md`):
+Most lines state a standard that current models already meet without being told. They stay because the standard is the owner's, and models change. Three lines showed a clear effect when tested: writing decisions to a file, writing few tests, and the list of filler words to leave out. The reason and the test for every line are in `docs/substrate-ledger.md`. The file is frozen as version 1 (git tag `agents-v1`); a line changes only on a test result or an owner decision, recorded in the ledger.
 
-| | One direct session | Plan, then controller |
-|---|---|---|
-| Hidden tests passed | 14 of 14 in 3 of 3 | 14 of 14 in 3 of 3 |
-| Tokens, mean | 130K | 593K (230K planning, 364K task agents) |
-| Wall time, mean | 25 s | 143 s |
-| Runs that finished without a person | 3 of 3 | 2 of 3 |
+### Skills
 
-The run that stopped did so because the planning agent wrote an acceptance test that no code can pass. The task agent left the test alone and reported the contradiction, and the controller stopped, which is the intended behaviour. The skill loaded when a plan was asked for (3 of 3) and stayed out of a plain implementation request (0 of 3).
+A skill is loaded by the agent only when its description matches the task. The core set is installed by default. The optional set (`--all-skills`) serves personal routines or a narrower need.
 
-So on work that fits in one session the plan route costs about 4.5 times as much for the same result, and it is not for that. It is kept as an optional skill for work the owner wants run unattended, with checks the working agent cannot grade or edit itself. Whether it pays on work too long for one session is not measured.
+| Skill | Set | Loads when | How it earned its place |
+|---|---|---|---|
+| `conventional-commits` | core | Committing, or titling a pull request | Without it the agent got the commit format wrong most of the time. With it, never |
+| `test-vetting` | core | Writing or reviewing Python tests | Tests written with it caught more deliberately planted bugs, mostly because it has the agent test right at the edge of each rule |
+| `codebase-design` | core | Designing or reviewing an interface | Asked to propose an interface, the agent with it compares two designs before choosing. Without it, it never did. It often stays out of plain "implement this" requests |
+| `grilling` | core | "Grill me" | Without it you get a wall of about twenty questions. With it, one question at a time, each with a recommended answer, after the agent has looked up what it can |
+| `upgrade-mode` | core | "Upgrade mode on" | Without it, asking to be taught still got the problem solved for you. With it the agent leaves the code alone and guides you to the fix |
+| `obsidian-vault` | optional | Working in the Obsidian vault | Asked to clear out old notes, the agent without it deleted them outright. With it, it names them and asks first |
+| `flashcard` | optional | Asking for a flashcard | Without it the agent makes a card out of anything and never checks for duplicates. With it, it first judges whether the material deserves a card, and saves only what you approve |
+| `aiml-salience-scan` | optional | Pulling discussion points from ML material | Without it you get a ranked summary. With it, points in the material's own order, plus what was left out and why |
+| `ml-relevancy-check` | optional | Checking a note for staleness | Without it the agent judges from memory and changes nothing. With it, it searches, and marks only the outdated claims with a dated note |
+| `context7-docs` | optional | Asking to look up documentation | The agent looks documentation up on the web unaided. This routes the lookup through one service and pins the library version. Kept for that, not because answers got more correct |
+| `task-plan` | optional | Asking for a plan agents can run task by task | It did not earn a place on results: the same outcome as one session at four to five times the cost. Kept for work to be run unattended, with checks the working agent cannot grade itself |
 
-Review by a second agent and a policy for starting a fresh context are not built. For neither does the questions table above give evidence of an effect large enough for this kit to measure.
+The numbers and the decision behind each row are in `evals/skills/<name>/results.md`.
 
-What this kit can measure: with three attempts per cell, only a large effect shows (0 of 3 against 3 of 3). The effects reported for planning and review on success are a few percentage points, which would take hundreds of task runs to see. A cost difference of 30% shows with far fewer. So an orchestration piece is adopted on a large visible effect or on cost, and a small gain in success is not claimed.
+## Upkeep
 
-## Running an eval
+The kit improves from what goes wrong in real use, and it is rechecked when the model or the harness changes. Four steps.
+
+**1. Write a failure down when it happens.**
 
 ```bash
-export CALIPER_TELEMETRY_DISABLED=1
-caliper run <spec>.eval.yaml --k 3 --no-user-customizations \
-  --model claude-code:<model-id> --output .caliper/out/<name>.json
-caliper compare .caliper/out/<a>.json .caliper/out/<b>.json
+snag "steer: plan cached prices in Redis, moved it to SQLite because Redis is going away (mine)"
 ```
 
-Caliper starts its agents with the harness's flag that skips permission prompts (`--dangerously-skip-permissions` for Claude Code, caliper 0.24.0). Every result recorded before the `task-plan` eval was produced that way, in temporary work directories. The `task-plan` eval instead uses its own runner (`evals/skills/task-plan/eval/runner.py`): the same isolation, with the agent in `auto` permission mode. New evals should start from that runner. An isolated work directory must also sit outside the user's home directory, because Claude Code reads instruction files from every parent directory.
+`snag` appends one dated line to `failures.md` from any directory. To install it on a machine, copy the one-line function from the top of `failures.md` into the shell profile, open a new shell, and check with `type snag`. Away from a terminal, edit `failures.md` directly. The tags are explained in that file.
 
-Conditions that every run keeps: a fresh context per attempt, at least three attempts per cell, a run without the component as the baseline, deterministic checks where the pass condition allows, a judge that is not the model under test, and every check tried first on a hand-made pass and a hand-made fail.
+**2. Read the inbox when it has a handful of entries.** Give an agent this:
 
-## Changing `AGENTS.md` after the freeze
+```text
+Read failures.md. Group the entries and tell me which ones repeat or cost real
+time. For each of those, propose either a probe (a task and a pass condition,
+in the form used in evals/substrate/probes.md) or say why none is warranted.
+Change nothing.
+```
 
-A rule changes only on a probe result or an owner decision. The change is recorded in the ledger with its date, and the version tag moves.
+**3. Change the kit only through a test.** A rule or a skill goes in when a task fails without it and passes with it, or when the owner wants it as a preference. The result goes in the ledger (rules) or the skill's `results.md`. The method is in `docs/history.md`.
+
+**4. Recheck when a model or a harness changes.** A rule that only corrected a habit of older models should come out once the model no longer has the habit, and a skill the bare agent no longer needs should go. Give an agent this, with the two blanks filled in:
+
+```text
+A model or harness I use has changed: <what changed>. Rerun this kit's checks
+and tell me what should change. Do not edit AGENTS.md or anything under skills/.
+
+1. Read README.md (Upkeep), docs/substrate-ledger.md ("How rules enter and
+   leave" and the table of rules), evals/substrate/probes.md, and the
+   results.md of each skill named at the end.
+2. Before running anything, tell me which probes and skill evals you can run
+   here as recorded, which need their tooling repaired for this harness, and
+   roughly what the run will cost. Wait for my go-ahead.
+3. Conditions for every run: a fresh session per attempt with none of my user
+   settings; three attempts per arm; one arm without the rule or skill and one
+   with it; the recorded prompt and pass condition, unchanged; no flag or mode
+   that skips permission prompts. Try each check on a hand-made pass and a
+   hand-made fail before trusting it.
+4. Report one table: probe or skill, passed without, passed with, and the last
+   recorded result. Then say, with reasons: which rules now pass without being
+   stated, which skills the bare agent no longer needs, and which skills no
+   longer load or work.
+5. Fill in the Reviewed column of the ledger and add a dated section to each
+   results.md you reran. Propose every other change and wait for my decision.
+
+Skills to recheck: the core set, plus <optional skills I still use>.
+If something cannot be run, say so and why. A check that could not run is not
+a pass.
+```
+
+This step has not been run yet. The earlier evals were built on a tool (caliper) that starts agents with permission prompts skipped, which this kit no longer does. `evals/skills/task-plan/eval/runner.py` is the one runner that keeps them on, and the place to start from. Step 2 of the prompt exists so that the agent finds out what still runs before spending anything.
+
+## Where things are
+
+| Path | What it is |
+|---|---|
+| `AGENTS.md` | The always-on rules |
+| `skills/<name>/` | One skill per directory, only what ships |
+| `install.sh` | The installer |
+| `failures.md` | The inbox of things that went wrong in use |
+| `docs/substrate-ledger.md` | Why each rule exists, how it is checked, and what each test found |
+| `evals/skills/<name>/` | How each skill was measured: `results.md` with the decision, and the tasks and checks behind it |
+| `evals/substrate/probes.md` | The tests for `AGENTS.md`: task, rule tested, pass condition |
+| `docs/history.md` | How the kit was built, the method for testing a skill, and what was learned about orchestration |
+| `docs/substrate-triage.md` | How the earlier `CLAUDE.md` was reduced to `AGENTS.md` |
+| `docs/orchestration-ideas.md`, `docs/orchestration-handoff.md` | The record of the orchestration work, closed on 2026-12-06 |
+| `docs/research/` | Research notes supplied by the owner, kept as received |
