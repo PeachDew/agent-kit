@@ -1,0 +1,82 @@
+[
+ {
+  "id": "h1",
+  "commit": "f729c4b",
+  "file": "README.md",
+  "a": "Everything is placed as a link into this checkout, so an edit here is live at once. The installer never deletes or overwrites: an existing destination is skipped and reported, and `--force` moves it aside first.",
+  "b": "The instructions file and each skill are placed as symbolic links into this checkout, so an edit here is live at once (`--copy` writes independent copies instead). The installer never deletes or overwrites: a destination that already exists is skipped and reported, and with `--force` it is moved aside first.",
+  "a_is": "later",
+  "words_a": 36,
+  "words_b": 50
+ },
+ {
+  "id": "h2",
+  "commit": "3463f1f",
+  "file": "skills/flashcard/SKILL.md",
+  "a": "1. **It's arbitrary.** No amount of reasoning arrives at the answer. API signatures, CLI flags, key bindings, platform conventions, error codes. You either know it or you don't.\n2. **Blanking on it breaks flow.** The cost isn't the lookup: it's the context-switch and the time to find your place again.\n3. **You'll need it repeatedly.** One-time lookups get looked up once. Cards are for things you'll hit again and again.",
+  "b": "1. **It is arbitrary.** No reasoning arrives at the answer: API signatures, CLI flags, key bindings, platform conventions, error codes.\n2. **Blanking on it breaks flow.** The cost is the context switch and finding your place again, not the lookup.\n3. **It will be needed repeatedly.** A one-time lookup gets looked up once.",
+  "a_is": "earlier",
+  "words_a": 70,
+  "words_b": 53
+ },
+ {
+  "id": "h3",
+  "commit": "3463f1f",
+  "file": "skills/flashcard/SKILL.md",
+  "a": "- what a search returns in five seconds without breaking flow;\n- what repetition will teach anyway: common syntax, patterns written daily;\n- a concept or an explanation. Card the hook that unlocks the concept: \"What problem does dependency injection solve that manual construction doesn't?\", not \"Explain dependency injection\".",
+  "b": "- Things a search returns in 5 seconds with zero flow interruption (e.g., `Array.sort` signature).\n- Things you'll internalize through repetition anyway (common syntax, patterns you write daily).\n- Concepts and explanations: card the **hook** that unlocks the concept, not the explanation itself.",
+  "a_is": "later",
+  "words_a": 49,
+  "words_b": 43
+ },
+ {
+  "id": "h4",
+  "commit": "3463f1f",
+  "file": "skills/flashcard/SKILL.md",
+  "a": "- **Front:** one clear question or cue, so the learner knows exactly what is asked. Prefer \"What does X do when Y?\" or \"What is the key difference between X and Z?\" to \"What is X?\".\n- **Back:** the minimum complete answer. Exact terms where they matter, plain words elsewhere, no filler.\n- **One unit:** the whole back can be recalled from the front alone. If its parts are only loosely related, split it into separate cards.\n- **Self-contained:** it makes sense without the source material.",
+  "b": "- **Front:** one clear question or cue. No ambiguous phrasing. The learner should know exactly what's being asked.\n- **Back:** the minimum complete answer. No filler, no hedging. Exact terms when they matter; plain language when they don't.\n- **Coherent:** the front should test something retrievable as a unit. If the answer has loosely related parts the learner can't recall together, flag it and suggest splitting.\n- **Self-contained:** the card should make sense without external context.\n- **Precision boundaries are the exception** to \"understanding over rote labels\": when conflating two terms causes real errors (latency vs throughput, concurrency vs parallelism), the exact distinction IS the card.",
+  "a_is": "later",
+  "words_a": 86,
+  "words_b": 106
+ },
+ {
+  "id": "h5",
+  "commit": "3ecc348",
+  "file": "skills/obsidian-vault/SKILL.md",
+  "a": "1. Read `obsidian.json`:\n   - macOS: `~/Library/Application Support/obsidian/obsidian.json`\n   - Linux: `~/.config/obsidian/obsidian.json`\n2. Parse the `vaults` object and pick the entry with `\"open\": true` (or the only\n   entry). Its `path` field is the vault root.\n3. Write all notes under that root.",
+  "b": "1. Read `obsidian.json`: `~/Library/Application Support/obsidian/obsidian.json` on macOS, `~/.config/obsidian/obsidian.json` on Linux.\n2. In its `vaults` object, take the entry with `\"open\": true` (or the only entry). Its `path` is the vault root.",
+  "a_is": "earlier",
+  "words_a": 40,
+  "words_b": 31
+ },
+ {
+  "id": "h6",
+  "commit": "3ecc348",
+  "file": "skills/obsidian-vault/SKILL.md",
+  "a": "- Aim for fewer files, each with one clear purpose.\n- Merge notes that share one topic or purpose. Stack their text verbatim; restructure only when asked.\n- Dissolve a file that holds one or two orphan items: move each item to where it belongs, then delete the file.\n- Keep a note separate when it has a distinct purpose, is already clean, or the user says so.\n- Never merge reference material into an active task list, or the reverse.\n- Before deleting a source after a merge, check that the merged file holds all of its content.\n- Stale or outdated notes: name them and confirm with the user before deleting. They may still matter.",
+  "b": "- **Goal: fewer files, less mental overhead.** Prefer one well-structured note over many tiny ones, as long as each resulting note has a single clear purpose.\n- **Merge when** two or more notes share one topic or purpose (for example, several \"Feedback...\" notes about the same process). Stack verbatim by default; restructure only when asked.\n- **Dissolve when** a file holds one or two orphan items that belong elsewhere. Move each item to its real home, then delete the file.\n- **Keep separate when** a note has a distinct purpose, is already clean, or the user says so.\n- **Hard edges:** never merge reference material into an active task list, or vice versa.\n- **Before deleting a source after a merge**, verify the merged file preserves all content (diff the halves against the originals).\n- **Always re-read a file before editing it**; never edit from memory.\n- **Stale or outdated notes:** confirm with the user before deleting. They may still be relevant.",
+  "a_is": "later",
+  "words_a": 117,
+  "words_b": 162
+ },
+ {
+  "id": "h7",
+  "commit": "9577e86",
+  "file": "skills/conventional-commits/SKILL.md",
+  "a": "To run the check on every commit, install the hook described in\n[reference/hook-setup.md](reference/hook-setup.md). When that hook rejects a\ncommit, the message is at fault: fix the message and commit again.",
+  "b": "To make validation automatic instead of on-demand, install a `commit-msg` hook\nthat runs this linter (and strips Claude attribution trailers) on every\n`git commit`. Full setup, including a canonical script, per-repo install, and a\ngit template that covers future repos, is in\n[reference/hook-setup.md](reference/hook-setup.md). Bypass a single commit with\n`git commit --no-verify`.",
+  "a_is": "later",
+  "words_a": 30,
+  "words_b": 51
+ },
+ {
+  "id": "h8",
+  "commit": "9577e86",
+  "file": "skills/conventional-commits/reference/hook-setup.md",
+  "a": "A `commit-msg` hook validates every commit message against Conventional Commits\nand strips machine-added attribution trailers before the commit is recorded. It\nruns on `git commit` regardless of who commits (a person or an agent), so it is\nthe hard-enforcement layer that a CLAUDE.md instruction cannot guarantee on its\nown.",
+  "b": "`scripts/commit-msg` is a git `commit-msg` hook. It runs `lint-commit.sh` on\neach new message and rejects the commit when the message does not follow the\nformat. It runs whoever commits, a person or an agent, so it enforces what an\ninstruction can only ask for.",
+  "a_is": "earlier",
+  "words_a": 49,
+  "words_b": 44
+ }
+]

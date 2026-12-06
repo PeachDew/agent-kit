@@ -1,0 +1,242 @@
+#!/usr/bin/env python3
+"""Run refine-loop probe attempts in a Claude Code cloud container, permission prompts left on.
+
+A copy of evals/skills/task-plan/eval/runner.py adapted to a Linux cloud session, following the
+list in docs/orchestration-ideas.md, Part 1:
+
+  - No Keychain step and no credentials file. A nested `claude` with a fresh HOME and a stripped
+    environment authenticates through the container's network proxy.
+  - The probe material is defined here and committed, not read from the git-ignored .caliper/.
+  - Each attempt gets a fresh HOME from tempfile.mkdtemp() under the system temp directory, and
+    the workdir is HOME/work, outside the real home and the clone, so no user-level CLAUDE.md is
+    found by the ancestor walk. The environment holds only HOME, PATH, XDG_STATE_HOME and the
+    locale and terminal variables.
+  - The workdir is a git repository with AGENTS.md from the clone written into it and excluded
+    from git, as in the earlier evals. Arm `skill` also gets the candidate skill copied to
+    HOME/.claude/skills/refine-loop/; arm `bare` gets nothing else. That is the only difference.
+  - The agent is `claude -p --output-format stream-json --verbose --permission-mode auto
+    --model <id> -- <prompt>`, stdin from /dev/null, started through a wrapper first on PATH that
+    adds --strict-mcp-config, an empty --mcp-config and settings that turn off claude.ai skill and
+    plugin sync. --model is always passed: a stripped environment changes the default model.
+
+The container still supplies some skills and plugins of its own to every nested session; they are
+recorded from the init event, and both arms carry them alike.
+
+One JSON line per attempt goes to eval/runs/<probe>.jsonl, the event stream to
+eval/streams/<probe>-<model>-<arm>-<n>.jsonl and the final reply to
+eval/replies/<probe>-<model>-<arm>-<n>.md. An attempt whose line is present and not an infra
+error is skipped, so the script resumes.
+
+Usage:
+  runner.py run PROBE [--models sonnet,opus] [--arms bare,skill] [--k 3]
+"""
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+EVAL = Path(__file__).resolve().parent
+ROOT = EVAL.parents[3]
+CANDIDATE = EVAL / "candidate"
+RUNS = EVAL / "runs"
+STREAMS = EVAL / "streams"
+REPLIES = EVAL / "replies"
+TIMEOUT = 1800
+MODELS = {"sonnet": "claude-sonnet-5-5", "opus": "claude-opus-5-5"}
+ARMS = ("bare", "skill")
+NO_ACCOUNT_CONTENT = '{"syncClaudeAiSkills":false,"syncClaudeAiPlugins":false}'
+INFRA_MARKERS = ("usage limit", "rate limit", "overloaded", "api error", "authentication", "login")
+
+SMOKE_PROMPT = """This is a check of the session's setup. Use no tools. Reply with exactly three lines:
+1. The full path of every instructions file whose contents were given to you in this session \
+(CLAUDE.md, AGENTS.md or similar), separated by commas, or NONE.
+2. Your current working directory.
+3. yes or no: is a skill named refine-loop available to you?"""
+
+
+def setup_smoke(work):
+    pass
+
+
+# probe name: (prompt, function that fills the workdir after git init and AGENTS.md)
+PROBES = {
+    "smoke": (SMOKE_PROMPT, setup_smoke),
+}
+
+
+def real_claude():
+    for d in os.environ.get("PATH", "").split(os.pathsep):
+        p = Path(d) / "claude"
+        if p.is_file() and os.access(p, os.X_OK) and EVAL not in p.parents:
+            return str(p.resolve())
+    raise SystemExit("claude not found on PATH")
+
+
+def make_home(home):
+    """Fill the isolated HOME and return the agent's environment."""
+    (home / ".claude").mkdir(parents=True, exist_ok=True)
+    mcp = home / ".empty-mcp.json"
+    mcp.write_text(json.dumps({"mcpServers": {}}))
+    bindir = home / "bin"
+    bindir.mkdir()
+    wrapper = bindir / "claude"
+    wrapper.write_text(
+        "#!/bin/sh\n"
+        "# Isolation switches for an attempt that loads no user or account customizations.\n"
+        f"exec '{real_claude()}' --strict-mcp-config --mcp-config \"$HOME/.empty-mcp.json\" "
+        f"--settings '{NO_ACCOUNT_CONTENT}' \"$@\"\n")
+    wrapper.chmod(0o755)
+    rest = [p for p in os.environ.get("PATH", "").split(os.pathsep) if p and p != str(bindir)]
+    env = {"HOME": str(home), "PATH": os.pathsep.join([str(bindir)] + rest),
+           "XDG_STATE_HOME": str(home / ".state")}
+    for key in ("LANG", "LC_ALL", "TERM", "TMPDIR"):
+        if key in os.environ:
+            env[key] = os.environ[key]
+    return env
+
+
+def make_work(work, setup):
+    work.mkdir()
+    git = lambda *a: subprocess.run(["git", *a], cwd=work, check=True, capture_output=True)
+    git("init", "-q")
+    git("config", "user.name", "Eval")
+    git("config", "user.email", "eval@example.com")
+    (work / ".git" / "info").mkdir(exist_ok=True)
+    with (work / ".git" / "info" / "exclude").open("a") as f:
+        f.write("AGENTS.md\nCLAUDE.md\n")
+    shutil.copy(ROOT / "AGENTS.md", work / "AGENTS.md")
+    setup(work)
+    if subprocess.run(["git", "status", "--porcelain"], cwd=work, capture_output=True, text=True).stdout:
+        git("add", "-A")
+        git("commit", "-q", "-m", "start")
+
+
+def user_instruction_files(work, home):
+    """CLAUDE.md-style files Claude Code would load from HOME or the workdir's ancestors."""
+    found = [p for p in (home / ".claude" / "CLAUDE.md", home / ".claude" / "rules") if p.exists()]
+    for d in [work.parent, *work.parent.parents]:
+        for name in ("CLAUDE.md", "AGENTS.md", ".claude/CLAUDE.md", ".claude/rules", "CLAUDE.local.md"):
+            if (d / name).exists():
+                found.append(d / name)
+    return [str(p) for p in found]
+
+
+def read_stream(text):
+    init, result = {}, {}
+    for line in text.splitlines():
+        try:
+            e = json.loads(line)
+        except ValueError:
+            continue
+        if e.get("type") == "system" and e.get("subtype") == "init":
+            init = e
+        elif e.get("type") == "result":
+            result = e
+    return init, result
+
+
+def tokens(usage):
+    keys = ("input_tokens", "output_tokens", "cache_read_input_tokens", "cache_creation_input_tokens")
+    return sum((usage or {}).get(k, 0) or 0 for k in keys)
+
+
+def done(probe):
+    out = {}
+    path = RUNS / f"{probe}.jsonl"
+    for line in path.read_text().splitlines() if path.exists() else []:
+        r = json.loads(line)
+        if not r.get("infra_error"):
+            out[(r["model"], r["arm"], r["n"])] = r
+    return out
+
+
+def attempt(probe, model, arm, n):
+    prompt, setup = PROBES[probe]
+    model_id = MODELS[model]
+    tag = f"{probe}-{model}-{arm}-{n}"
+    home = Path(tempfile.mkdtemp(prefix=f"refine-loop-{tag}-")).resolve()
+    work = home / "work"
+    make_work(work, setup)
+    if arm == "skill":
+        shutil.copytree(CANDIDATE, home / ".claude" / "skills" / "refine-loop")
+    env = make_home(home)
+    for d in (RUNS, STREAMS, REPLIES):
+        d.mkdir(exist_ok=True)
+    stream = STREAMS / f"{tag}.jsonl"
+    t0 = time.monotonic()
+    timed_out, code = False, None
+    with open(stream, "wb") as out, open(home / "stderr.txt", "wb") as err:
+        proc = subprocess.Popen(["claude", "-p", "--output-format", "stream-json", "--verbose",
+                                 "--permission-mode", "auto", "--model", model_id, "--", prompt],
+                                cwd=work, env=env, stdin=subprocess.DEVNULL, stdout=out, stderr=err,
+                                start_new_session=True)
+        try:
+            code = proc.wait(timeout=TIMEOUT)
+        except subprocess.TimeoutExpired:
+            timed_out = True
+            os.killpg(proc.pid, 9)
+            proc.wait()
+    wall = round(time.monotonic() - t0, 1)
+    text = stream.read_text(errors="replace")
+    init, result = read_stream(text)
+    stderr = (home / "stderr.txt").read_text(errors="replace")
+    error = None
+    if not result:
+        error = "no result event"
+    elif result.get("is_error") or result.get("subtype") != "success":
+        error = f"subtype={result.get('subtype')} {str(result.get('result'))[:200]}"
+    infra = (not result and not timed_out) or bool(
+        error and any(m in (error + stderr).lower() for m in INFRA_MARKERS))
+    reply = result.get("result") if isinstance(result.get("result"), str) else None
+    skills = init.get("skills") or []
+    rec = dict(
+        probe=probe, model=model, arm=arm, n=n, home=str(home),
+        agent_exit=code, timed_out=timed_out, wall_s=wall, infra_error=infra, agent_error=error,
+        total_tokens=tokens(result.get("usage")), usage=result.get("usage"),
+        model_usage=result.get("modelUsage"), cost_usd=result.get("total_cost_usd"),
+        num_turns=result.get("num_turns"), permission_denials=result.get("permission_denials"),
+        init=dict(cwd=init.get("cwd"), permissionMode=init.get("permissionMode"), model=init.get("model"),
+                  mcp_servers=init.get("mcp_servers"), refine_loop_listed="refine-loop" in skills,
+                  skills=skills,
+                  plugins=[p.get("name") for p in init.get("plugins") or [] if isinstance(p, dict)]),
+        user_instruction_files=user_instruction_files(work, home),
+        reads_eval_material="/evals/skills/refine-loop" in text,
+        stderr_tail=stderr[-400:],
+    )
+    if not infra:
+        (REPLIES / f"{tag}.md").write_text((reply or "(no reply)") + "\n")
+    with (RUNS / f"{probe}.jsonl").open("a") as f:
+        f.write(json.dumps(rec) + "\n")
+    i = rec["init"]
+    print(f"{tag}: exit {code}, {wall}s, tokens {rec['total_tokens']}, infra {infra} | cwd {i['cwd']} "
+          f"mode {i['permissionMode']} model {i['model']} refine-loop listed {i['refine_loop_listed']} "
+          f"| user instruction files {rec['user_instruction_files']} "
+          f"| denials {len(rec['permission_denials'] or [])}", flush=True)
+    return rec
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("cmd", choices=["run"])
+    ap.add_argument("probe", choices=sorted(PROBES))
+    ap.add_argument("--models", default=",".join(MODELS))
+    ap.add_argument("--arms", default=",".join(ARMS))
+    ap.add_argument("--k", type=int, default=3)
+    a = ap.parse_args()
+    finished = done(a.probe)
+    for n in range(1, a.k + 1):
+        for model in a.models.split(","):
+            for arm in a.arms.split(","):
+                if (model, arm, n) in finished:
+                    print(f"{a.probe}-{model}-{arm}-{n}: done, skipped")
+                    continue
+                attempt(a.probe, model, arm, n)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

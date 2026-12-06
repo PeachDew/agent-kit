@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rate writing pairs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a quiet rating sheet, read on a phone, one pair at a time.
+   IDEA: an editor's proof sheet: two galleys side by side, a mark in the margin.
+   PICTURE: the pairs themselves, stacked, with the five-step mark under each.
+   COLOUR and TYPE: white, ink #121212, slate #2e6f8e for chosen marks, red #e3120b only for unsaved; Source Serif 4 titles, Inter text.
+   LAYOUT: one column up to 760px; A over B on phones, side by side above 760px. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#e9eef1);--mut:light-dark(#5a6670,#9aa8b2);--pan:light-dark(#e3ecf0,#18252c);--line:light-dark(#c9d6dc,#2a3a43);--sl:light-dark(#2e6f8e,#6fb3d4);--red:#e3120b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,4vw,48px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1,h2{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.1;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(28px,6vw,40px)}h2{font-size:22px}
+.tab{display:inline-block;background:var(--red);color:#fff;font-size:13px;font-weight:600;padding:2px 8px;margin-bottom:10px}
+p{max-width:68ch;margin:.4em 0}.mut{color:var(--mut);font-size:14px}
+.bar{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(5vw,16px);display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:14px}
+.meter{flex:1 1 120px;height:8px;background:var(--pan);min-width:100px}.meter i{display:block;height:100%;background:var(--sl);width:0;transition:width .3s}
+@media(prefers-reduced-motion:reduce){.meter i{transition:none}}
+#status{font-weight:600}
+.pair{border-top:2px solid var(--ink);padding:18px 0 26px}
+.pair header{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:10px}
+.two{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+@media(min-width:760px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.txt{background:var(--pan);padding:12px 14px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.5}
+.txt b{display:block;font-size:13px;color:var(--mut);margin-bottom:4px}
+.mark{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:12px}
+.mark button{min-height:48px;font:600 14px/1.15 Inter,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:4px 2px;cursor:pointer}
+.mark button[aria-pressed=true]{background:var(--sl);border-color:var(--sl);color:#fff}
+button:focus-visible,textarea:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--sl);outline-offset:2px}
+textarea,input,select{width:100%;font:16px/1.4 Inter,sans-serif;padding:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+textarea{min-height:140px}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.btn{min-height:46px;padding:0 18px;font:600 15px Inter,sans-serif;border:0;background:var(--ink);color:var(--bg);cursor:pointer;margin-top:14px}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.note{width:100%;margin-top:8px;font-size:15px;padding:8px}
+.own .del{float:right;background:none;border:0;color:var(--mut);text-decoration:underline;font-size:14px;min-height:44px;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="bar"><span id="count">0 of 0 rated</span><span class="meter"><i id="fill"></i></span><span id="status" class="mut">Connecting…</span></div>
+<div class="band">
+  <span class="tab">Part 2 input</span>
+  <h1>Which version reads better?</h1>
+  <p>Each pair is the same content written two ways. Pick the one you would rather ship, judged on clarity and naturalness. Trust your first read. The order of A and B is random.</p>
+  <p class="mut">Every tap saves straight away. The eight prepared pairs come from this repository's own edits. I also need about four pairs of your own from other work, preferably ones where the longer version is the better one.</p>
+</div>
+<div class="band" id="list" style="padding-top:0"></div>
+<div class="band own" id="ownlist" style="padding-top:0"></div>
+<div class="band" style="padding-top:0">
+  <h2>Add a pair of your own</h2>
+  <p class="mut">Two versions of one passage, 30 to 200 words each. Your own before and after, a model draft and your rewrite, or two drafts you chose between.</p>
+  <form id="add">
+    <label for="na">Version A</label><textarea id="na" required></textarea>
+    <label for="nb">Version B</label><textarea id="nb" required></textarea>
+    <div class="row">
+      <div><label for="wa">Who wrote A</label><select id="wa"><option>me</option><option>a model</option><option>me, edited by a model</option><option>someone else</option></select></div>
+      <div><label for="wb">Who wrote B</label><select id="wb"><option>me</option><option selected>a model</option><option>me, edited by a model</option><option>someone else</option></select></div>
+    </div>
+    <label>Which is better?</label>
+    <div class="mark" id="nmark"></div>
+    <label for="nn">Note (optional)</label><input id="nn" placeholder="Why, or where it came from">
+    <button class="btn" type="submit">Add pair</button> <span id="addmsg" class="mut"></span>
+  </form>
+</div>
+<div class="band" style="padding-top:0">
+  <button class="btn alt" id="copy" type="button">Copy all answers</button>
+  <span id="copymsg" class="mut"></span>
+  <p class="mut">Only needed if saving fails: paste the copied text into the chat.</p>
+</div>
+<script>
+{
+const PAIRS = __PAIRS__;
+const MARKS = [["a2","A clearly"],["a1","A slightly"],["eq","No real difference"],["b1","B slightly"],["b2","B clearly"]];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ratings = {}; let own = []; let db = null;
+const $ = id => document.getElementById(id);
+const status = (t, bad) => { $("status").textContent = t; $("status").style.color = bad ? "var(--red)" : ""; };
+const markHtml = (sel, attr) => MARKS.map(([k, l]) => `<button type="button" data-${attr}="${k}" aria-pressed="${sel === k}">${l}</button>`).join("");
+function renderList() {
+  $("list").innerHTML = PAIRS.map((p, i) => `<section class="pair" id="${p.id}">
+    <header><h2>Pair ${i + 1}</h2><span class="mut">${p.words_a} and ${p.words_b} words</span></header>
+    <div class="two"><div class="txt"><b>A</b>${esc(p.a)}</div><div class="txt"><b>B</b>${esc(p.b)}</div></div>
+    <div class="mark" data-pair="${p.id}">${markHtml(ratings[p.id]?.choice, "c")}</div>
+    <input class="note" data-note="${p.id}" placeholder="Note (optional)" value="${esc(ratings[p.id]?.note || "")}">
+  </section>`).join("");
+  progress();
+}
+function renderOwn() {
+  $("ownlist").innerHTML = own.length ? `<h2>Your pairs (${own.length})</h2>` + own.map(o => `<section class="pair">
+    <header><span class="mut">Added pair · A by ${esc(o.authorA)}, B by ${esc(o.authorB)} · better: ${esc((MARKS.find(m => m[0] === o.choice) || [, "?"])[1])}</span>
+    <button class="del" type="button" data-del="${esc(o.id)}">Remove</button></header>
+    <div class="two"><div class="txt"><b>A</b>${esc(o.a)}</div><div class="txt"><b>B</b>${esc(o.b)}</div></div></section>`).join("") : "";
+  progress();
+}
+function progress() {
+  const n = PAIRS.filter(p => ratings[p.id]?.choice).length;
+  $("count").textContent = `${n} of ${PAIRS.length} rated · ${own.length} of your own`;
+  $("fill").style.width = (100 * (n + Math.min(own.length, 4)) / (PAIRS.length + 4)) + "%";
+}
+async function save(id) {
+  if (!db) { status("Not saved: use Copy below", true); return; }
+  status("Saving…");
+  try { await db.doc("ratings/" + id).set({ ...ratings[id], at: new Date().toString() }); status("Saved"); }
+  catch (e) { status("Not saved: use Copy below", true); }
+}
+$("list").addEventListener("click", e => {
+  const b = e.target.closest("button[data-c]"); if (!b) return;
+  const id = b.parentElement.dataset.pair;
+  ratings[id] = { ...(ratings[id] || {}), choice: b.dataset.c };
+  b.parentElement.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  progress(); save(id);
+});
+$("list").addEventListener("change", e => {
+  const id = e.target.dataset.note; if (!id) return;
+  ratings[id] = { ...(ratings[id] || {}), note: e.target.value }; save(id);
+});
+let nchoice = null;
+$("nmark").innerHTML = markHtml(null, "n");
+$("nmark").addEventListener("click", e => {
+  const b = e.target.closest("button[data-n]"); if (!b) return;
+  nchoice = b.dataset.n; $("nmark").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+});
+$("add").addEventListener("submit", async e => {
+  e.preventDefault();
+  if (!nchoice) { $("addmsg").textContent = "Pick which is better first."; return; }
+  const o = { id: "o" + Date.now(), a: $("na").value.trim(), b: $("nb").value.trim(), authorA: $("wa").value,
+    authorB: $("wb").value, choice: nchoice, note: $("nn").value.trim(), at: new Date().toString() };
+  own.push(o); renderOwn();
+  $("add").reset(); nchoice = null; $("nmark").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", false));
+  if (!db) { $("addmsg").textContent = "Added here, not saved: use Copy below."; return; }
+  try { await db.doc("own/" + o.id).set(o); $("addmsg").textContent = "Added and saved."; }
+  catch (err) { $("addmsg").textContent = "Added here, not saved: use Copy below."; }
+});
+$("ownlist").addEventListener("click", async e => {
+  const b = e.target.closest("button[data-del]"); if (!b) return;
+  const id = b.dataset.del; own = own.filter(o => o.id !== id); renderOwn();
+  if (db) { try { await db.doc("own/" + id).delete(); } catch (err) {} }
+});
+$("copy").addEventListener("click", async () => {
+  const text = JSON.stringify({ ratings, own });
+  try { await navigator.clipboard.writeText(text); $("copymsg").textContent = "Copied."; }
+  catch (e) { $("copymsg").textContent = "Copy was refused by this view."; }
+});
+renderList(); renderOwn();
+const timer = setTimeout(() => status("Saving unavailable: use Copy below", true), 10000);
+(async () => {
+  try {
+    for (let i = 0; i < 40 && !window.claude; i++) await new Promise(r => setTimeout(r, 100));
+    db = window.claude ? await window.claude.use("db") : null;
+    clearTimeout(timer);
+    if (!db) { status("Saving unavailable: use Copy below", true); return; }
+    const [r, o] = await Promise.all([db.collection("ratings").get(), db.collection("own").get()]);
+    const docs = s => (s.docs || s || []).map(d => ({ id: d.id, ...(typeof d.data === "function" ? d.data() : d.data || d) }));
+    for (const d of docs(r)) ratings[d.id] = { choice: d.choice, note: d.note };
+    own = docs(o).sort((x, y) => String(x.id).localeCompare(String(y.id)));
+    renderList(); renderOwn(); status("Saved");
+  } catch (e) { clearTimeout(timer); status("Saving unavailable: use Copy below", true); }
+})();
+}
+</script>
+</body>
+</html>
