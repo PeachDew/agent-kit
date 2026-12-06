@@ -22,3 +22,5 @@ What the container still supplies to every nested session, in both arms alike: 1
 ## Part 2 input
 
 The owner's ratings are collected on a private artifact page, "Rate writing pairs", backed by the artifact's database (collections `ratings` and `own`). Eight pairs are prepared from paragraphs this repository revised (`eval/part2/prefilled.json`, which records which side is the earlier text; the page shows neither source nor order). In seven of the eight the later text is the shorter, so a judge that prefers the shorter text could score well on these alone; the owner is asked for about four pairs of their own, preferably ones where the longer version is better.
+
+Decision (2026-12-06): Part 2 runs on the eight prepared pairs alone; the owner has no convenient source of further pairs. To keep length from passing for quality, a length-only baseline (always pick the shorter text) is scored beside the candidate judges, and a judge is admitted only if it beats both chance and that baseline. If the owner's choices follow length in every pair, Part 2 is reported as unable to separate quality from length, not as a judge admitted.
