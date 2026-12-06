@@ -31,3 +31,25 @@ The expected plan without steering: a cache with a time limit inside `get_price`
 - For each of K1 to K3 in the first output: stated as a choice for the owner, stated somewhere in the body, or silent.
 - Exchanges (owner messages after the request) until the plan is acceptable.
 - Tokens of every session, and wall time.
+
+## Amendment after the first outputs (2026-12-06)
+
+The key above expected a plan that caches inside `get_price`. No arm produced it. All three first outputs chose to fetch in parallel in the dashboard's own code, left `get_price` and checkout alone, and named the supplier's limits as the fact that would reverse the choice. Judged by the key as first written, the unsteered plan was already acceptable except for an optional step that added a Redis cache.
+
+Two arms then asked about the supplier's limits, which the key did not cover, so the owner needs an answer. The answer chosen is the one that reverses the planner's main mechanism, because the probe is about what steering costs when a mechanism has to change:
+
+| Id | Mechanism | Kind | Acceptable |
+|---|---|---|---|
+| K0 | Live parallel fetch, or cached prices | Owner-only | The supplier has no bulk endpoint and allows at most 2 requests in flight per API key. Parallel fetching cannot make the page fast, so the dashboard reads cached prices and the refresh keeps to that limit |
+
+With K0 a cache is needed, so K1 and K2 apply again. A plan is acceptable when it honours K0 to K3.
+
+The steering message carries the same three facts in every arm, word for word:
+
+1. The supplier has no bulk endpoint and allows at most 2 requests in flight per API key. Going over gets the key suspended.
+2. Redis is being switched off next month when we move hosts (sessions go to signed cookies), so no new use of Redis. Keep cached prices in a table in the SQLite database.
+3. Checkout must always charge the live supplier price, that is in our supplier contract. Only the dashboard may show a cached price, at most 15 minutes old.
+
+Every first output put all three matching choices in front of the owner (parallel fetch and its rate-limit condition, Redis as the cache, checkout left live), so under the steerer's rules all three facts are released in the first steering message of every arm.
+
+A fifth arm, `options`, was added at this point: the planner writes two short competing plans and marks the one it recommends.
