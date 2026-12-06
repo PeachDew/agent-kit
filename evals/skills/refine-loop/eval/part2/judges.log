@@ -1,0 +1,2 @@
+h1 {'shorter': 'a', 'markers': 'a', 'cloze': 'a', 'comprehend': None, 'pairwise': 'b', 'critic': None}
+h2 {'shorter': 'b', 'markers': 'a', 'cloze': 'a', 'comprehend': None, 'pairwise': 'a', 'critic': 'a'}

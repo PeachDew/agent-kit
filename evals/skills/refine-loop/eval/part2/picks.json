@@ -23,6 +23,93 @@
     "score": 9.0
    },
    "pick": "a"
+  },
+  "cloze": {
+   "a": {
+    "right": 5,
+    "blanks": 6,
+    "frac": 0.833
+   },
+   "b": {
+    "right": 6,
+    "blanks": 8,
+    "frac": 0.75
+   },
+   "pick": "a"
+  },
+  "comprehend": {
+   "right_a": 5,
+   "right_b": 5,
+   "questions": 5,
+   "pick": null
+  },
+  "pairwise": {
+   "orders": [
+    "b",
+    "b"
+   ],
+   "pick": "b"
+  },
+  "critic": {
+   "points_a": 4,
+   "points_b": 4,
+   "valid_a": 4,
+   "valid_b": 4,
+   "pick": null,
+   "critique": {
+    "A": [
+     {
+      "quote": "Everything is placed",
+      "standard": "Name the things the installer acts on, so a reader knows what to expect at each destination.",
+      "gap": "\"Everything\" doesn't say what is installed. The reader can't tell which files or directories end up as links.",
+      "fix": "Name the items, e.g. \"The instructions file and each skill are placed\u2026\""
+     },
+     {
+      "quote": "as a link into this checkout",
+      "standard": "Use precise terms for filesystem objects and make the direction of a link clear.",
+      "gap": "\"Link\" could mean a symbolic link or a hard link. \"Placed \u2026 into this checkout\" also reads as if the links are created inside the checkout, when they actually point into it from elsewhere.",
+      "fix": "\"\u2026is installed as a symbolic link that points into this checkout\u2026\""
+     },
+     {
+      "quote": "an edit here is live at once",
+      "standard": "Deictic words should have a clear referent in written docs.",
+      "gap": "\"Here\" depends on where the reader is. It only implicitly means \"in this checkout\".",
+      "fix": "\"so edits made in this checkout take effect immediately\""
+     },
+     {
+      "quote": "`--force` moves it aside first",
+      "standard": "When a destructive-adjacent option is described, state what it does with the user's existing data.",
+      "gap": "\"Moves it aside\" doesn't say where the existing file goes or what it is renamed to, so the user can't find or restore it.",
+      "fix": "\"`--force` first renames it to `<name>.bak` (or wherever it actually goes), then installs the link\""
+     }
+    ],
+    "B": [
+     {
+      "quote": "placed as symbolic links into this checkout",
+      "standard": "Make the direction of a link clear.",
+      "gap": "\"Placed \u2026 into this checkout\" suggests the links are created inside the checkout. In fact they are created at the destinations and point into the checkout.",
+      "fix": "\"\u2026are installed as symbolic links that point into this checkout\u2026\""
+     },
+     {
+      "quote": "an edit here is live at once",
+      "standard": "Deictic words should have a clear referent in written docs.",
+      "gap": "\"Here\" has no explicit referent. \"Live at once\" is also slightly informal for reference documentation.",
+      "fix": "\"so edits made in this checkout take effect immediately\""
+     },
+     {
+      "quote": "(`--copy` writes independent copies instead)",
+      "standard": "Place a qualifying note next to the claim it limits, and spell out its consequence.",
+      "gap": "The parenthetical comes after the \"live at once\" claim it undoes. It doesn't say that with copies, later edits in the checkout won't propagate.",
+      "fix": "Make it a separate sentence: \"With `--copy`, independent copies are written instead, and later edits in the checkout are not reflected.\""
+     },
+     {
+      "quote": "with `--force` it is moved aside first",
+      "standard": "When an option affects existing user data, state where that data ends up.",
+      "gap": "\"Moved aside\" doesn't give the new location or name. The user can't find or restore the original.",
+      "fix": "\"with `--force` it is first renamed to `<name>.bak` (or the actual location) and then replaced\""
+     }
+    ]
+   }
   }
  },
  "h2": {
@@ -49,6 +136,75 @@
     "score": 1.89
    },
    "pick": "a"
+  },
+  "cloze": {
+   "a": {
+    "right": 8,
+    "blanks": 11,
+    "frac": 0.727
+   },
+   "b": {
+    "right": 3,
+    "blanks": 8,
+    "frac": 0.375
+   },
+   "pick": "a"
+  },
+  "comprehend": {
+   "right_a": 5,
+   "right_b": 5,
+   "questions": 5,
+   "pick": null
+  },
+  "pairwise": {
+   "orders": [
+    "a",
+    "a"
+   ],
+   "pick": "a"
+  },
+  "critic": {
+   "points_a": 2,
+   "points_b": 3,
+   "valid_a": 2,
+   "valid_b": 3,
+   "pick": "a",
+   "critique": {
+    "A": [
+     {
+      "quote": "No amount of reasoning arrives at the answer. API signatures, CLI flags, key bindings, platform conventions, error codes.",
+      "standard": "A list of examples should be tied to the claim it illustrates and read as a sentence.",
+      "gap": "The list is a verbless fragment that follows a full sentence with no connecting word. The reader has to work out that these are examples of arbitrary knowledge.",
+      "fix": "No amount of reasoning gets you to the answer. Think API signatures, CLI flags, key bindings, platform conventions, error codes."
+     },
+     {
+      "quote": "One-time lookups get looked up once.",
+      "standard": "Each sentence should carry information the reader doesn't already have.",
+      "gap": "The sentence is a tautology. The real point, that one-off facts don't deserve a card, is left implied.",
+      "fix": "If you'll only look something up once, it doesn't need a card."
+     }
+    ],
+    "B": [
+     {
+      "quote": "No reasoning arrives at the answer: API signatures, CLI flags, key bindings, platform conventions, error codes.",
+      "standard": "Punctuation should signal how the parts of a sentence relate, and phrasing should be idiomatic.",
+      "gap": "The colon makes the list read as 'the answer' rather than as examples of arbitrary facts. 'No reasoning arrives' is also stiff and can read as 'no reasoning happens'.",
+      "fix": "You can't reason your way to the answer. Examples: API signatures, CLI flags, key bindings, platform conventions, error codes."
+     },
+     {
+      "quote": "It will be needed repeatedly.",
+      "standard": "Prefer active voice with a clear actor in instructional writing.",
+      "gap": "The agentless passive is stiff and drops the reader, who is the one doing the needing. It also clashes in tone with the direct 'Blanking on it breaks flow.'",
+      "fix": "You'll need it repeatedly."
+     },
+     {
+      "quote": "A one-time lookup gets looked up once.",
+      "standard": "Supporting sentences should add information and connect back to the criterion.",
+      "gap": "The sentence is a tautology. Because it is the only support for point 3, the criterion's implication (don't make cards for one-off facts) is never stated.",
+      "fix": "If you'll only look something up once, it doesn't need a card; cards are for things you'll hit again and again."
+     }
+    ]
+   }
   }
  },
  "h3": {
