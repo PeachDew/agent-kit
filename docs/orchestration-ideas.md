@@ -94,3 +94,68 @@ Probe sketch, three arms on the same model and the same request:
 Score: whether the mechanism the owner changed in the real case is named as a choice (arm 2) or as a problem (arm 3), judged against a key written before any run, and all tokens of all sessions. Visible at this size: 0 of 2 against 2 of 2, and a token difference of about 30%. Not visible: a modest improvement, or whether the result holds beyond the cases used. `AGENTS.md` already asks for assumptions to be stated (ledger rule 15); no probe result for that rule was found in the ledger, so the baseline may already do part of arm 2.
 
 Open questions for the owner: one or two real cases (the request, the mechanism proposed, what it was changed to and why), and whether the plan's usage limit is reached in normal use.
+
+## Decisions (2026-12-06)
+
+- The owner does reach the plan's usage limit at times, mainly on eval work with judge agents. Tokens are a real budget, alongside attention.
+- The owner's first priority is a low-friction log of where the current way of working falls short. Started as `failures.md` at the repository root (the inbox the README names under step 6): one line per entry, an optional tag, and a one-line shell function that appends from any directory.
+- The owner asked for a quick experiment on plan steering before choosing anything. It follows.
+
+## Probe 1: forms of plan steering (2026-12-06)
+
+Material: `evals/orchestration/plan-steering/` (fixture builder, key, prompts, every reply, `metrics.jsonl`).
+
+Setup. One invented fixture: a small shop whose dashboard takes 40 seconds because it fetches each price from the supplier in turn. One request: plan a change that makes it fast. The planner was `claude-opus-5-5` in a headless session with `AGENTS.md` as its only user-level instructions. The steerer was the agent running the probe, playing an owner who holds facts the repository does not contain. One attempt per arm. The key was committed before any run and amended once after the first outputs; the amendment is in `key.md`.
+
+Arms:
+
+| Arm | First message adds | Owner reads before steering |
+|---|---|---|
+| `none` | nothing | a full plan |
+| `choices` | state the two or three choices the plan depends on, each with the rejected alternative and the fact that would reverse it, then stop | the choices |
+| `questions` | ask at most three questions whose answers would change the mechanism, then stop | the questions |
+| `options` | give two short competing plans, mark one, then stop | two short plans |
+| `critic` | a fresh session reviews the `none` plan against the repository | the plan and the review |
+
+### What happened before any steering
+
+The key expected a plan that caches inside `get_price`, which would have been wrong for a reason the repository shows (checkout charges that price). No arm wrote it. All four planners chose to fetch in parallel in the dashboard's own code, left checkout alone, and named the supplier's rate limit as the thing that could reverse the choice. Against the key as first written, the unsteered plan was acceptable apart from an optional Redis step. The trap this probe set for a frontier planner did not catch one.
+
+### After a steering message that reverses the main mechanism
+
+The same three owner facts went to every arm in one message: the supplier allows 2 requests in flight, Redis is going away, checkout must charge the live price. Every arm needed one exchange.
+
+| | `none` | `choices` | `questions` | `options` | `none` + `critic` |
+|---|---|---|---|---|---|
+| Words to read before steering | 694 | 477 | 343 | 366 | 1,158 |
+| Words to read in total | 1,718 | 1,572 | 1,298 | 1,337 | 2,182 |
+| Words of first output made obsolete by the steering | most of the plan | choices 1 and 3 | none, they were questions | both plans | most of the plan |
+| The rate limit in the first output | an aside inside step 2 | a labelled "what would reverse it", repeated in the closing request | question 1 | a risk under plan A | as `none`; the review did not raise it |
+| Tokens, all sessions | 110,212 | 110,224 | 108,066 | 82,770 | 190,691 |
+| Output tokens | 5,981 | 6,504 | 5,044 | 4,991 | 8,028 |
+| Cost reported by the harness | $0.41 | $0.41 | $0.37 | $0.33 | $0.57 |
+| Wall time | 72 s | 76 s | 54 s | 52 s | 98 s |
+| Final plan honours all four key mechanisms | yes | yes | yes | yes | yes (same plan as `none`) |
+
+The whole probe used 491,751 tokens ($1.68 as reported).
+
+### Reading the numbers
+
+- Quality did not differ. The four final plans are the same design: a price table in SQLite, a refresh job that fetches one SKU at a time, a dashboard that reads only the table, checkout left live. Each also found, unprompted, that the four workers can already exceed the supplier's limit today.
+- Tokens did not differ in a way this probe can see. `none`, `choices` and `questions` are within 2%. The lower figure for `options` comes from one fewer tool round while reading the repository (2 against 3, at roughly 25K tokens of fixed overhead each), which is chance and not a property of the form.
+- Reading before steering did differ: 343 words for `questions` against 694 for `none`. In total the gap is smaller, 1,298 against 1,718, about a quarter.
+- The larger difference is where the hinge sits. The unsteered plan contained the rate-limit dependency, as half a sentence in step 2 ("Check whether they publish a limit before raising it"). `choices` and `questions` put the same dependency in a labelled place and asked for it. The steerer knew the key, so this probe cannot say whether a real owner would have missed the aside. That is the open question a log of real cases answers.
+- The critic kept the plan's mechanisms and proposed one move of code and one test change, both reasonable and both made irrelevant by the owner's facts. It cost 80,479 more tokens and 464 more words and could not have known what the owner knew.
+- Neither of the two competing plans was right: one broke the rate limit and the other used Redis. Offering alternatives did not help, because the right answer depended on facts neither alternative had.
+- One thing a planner caught that the key did not: the `options` planner pointed out that charging a staff override at checkout conflicts with "checkout must always charge the live supplier price". That is a flaw in the key's own wording.
+
+### What this probe cannot show
+
+One invented fixture, one attempt per arm, a steerer who knew the answers. It cannot show a token saving under 30%, a difference in final quality, how often a plain plan needs steering at all, or whether an owner reading at normal speed finds a buried hinge. The fixture also carries a fixed overhead of about 25K tokens per tool round from this environment.
+
+### Position after the probe
+
+- No steering skill is justified by these numbers. The forms differ in the owner's reading, not in tokens or result.
+- A second document to read (a critique, or a second plan) added reading and no information the owner needed. A second context earns its place only when it holds information or a vantage the first lacks. Splitting in time, the deciding facts first and the plan after, lowered the reading; splitting in parallel raised it.
+- Asking first has a cost this probe did not price: an extra round trip on every plan, including those that would have been right unsteered, as the first plan here was against the original key.
+- Recommended for now: keep one sentence for use on demand, when the owner knows they hold facts the repository does not: "Before you write the plan, ask me the questions whose answers would change the mechanism, at most three. Then stop." Log each steering in `failures.md` with `(mine)` or `(in repo)`. About ten entries will show whether asking first belongs in `AGENTS.md` as a rule, which is a change for the owner to decide after the freeze.
