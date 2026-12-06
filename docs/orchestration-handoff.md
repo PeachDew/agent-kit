@@ -9,20 +9,25 @@ Read this section first. The rest of the file is the brief that session started 
 Where things stand:
 
 - Part 1 is done. A cloud session can run the unit tests, the installer, nested headless runs on four models, and the controller on both harnesses. Token counts from it carry 18K to 29K of fixed overhead per session and are not comparable with counts measured on the owner's Mac.
-- Part 2 reached a recommendation: build no multi-agent orchestration. The owner reports no work that outgrew a session and few simple mistakes. The one recurring cost is steering one or two mechanisms in a confident plan. The owner has not yet formally closed step 5.
+- Part 2 reached a recommendation: build no multi-agent orchestration. The owner reports no work that outgrew a session and few simple mistakes. The one recurring cost is steering one or two mechanisms in a confident plan. The owner closed step 5 on that basis (see below).
 - Part 3 ran one probe (`evals/orchestration/plan-steering/`): five ways of steering an Opus planner, one attempt each. Final plans and total tokens did not differ. Asking the deciding questions before planning halved what the owner reads before steering. A fresh critic and a second competing plan added reading and nothing the owner needed. No steering skill is recommended.
 - `failures.md` at the repository root is now the inbox for where the current way of working falls short. The next changes to the kit should come from its entries, not from invented fixtures.
 
 All of this is on the branch `claude/focused-hypatia-08tx1r`, pushed and not merged. The branch `orchestration-ideation` named below was never created.
 
-Open, in the order they matter:
+Settled on 2026-12-06, after that session, on the owner's Mac:
 
-1. The owner decides whether step 5 closes as "nothing more needed for now". The README's step 5 status line then needs updating.
-2. Merge the branch into `main`.
-3. On the Mac, add the `snag` shell function from `failures.md` to the shell profile and check that a test line lands in the file.
-4. `skills/conventional-commits/scripts/lint-commit.sh` rejects two adjacent `Token: value` footers. The fix is one negated condition, described in the ideas file. Commits on this branch put a blank line between two footers to pass.
-5. `test_timeout_kills_the_process_group_and_still_runs_the_check` fails on Linux because it counts a zombie as a survivor. The controller is not at fault. Fix the test if the suite should pass off macOS.
-6. Not tested: installing the kit in every cloud session through an environment setup script.
+- The owner closed step 5 as "nothing more needed for now". It reopens only from an entry in `failures.md`.
+- The branch is merged into `main`.
+- The `snag` function is in the owner's shell profile and was checked with a test line.
+- `lint-commit.sh` accepts footers on adjacent lines and still requires a blank line before the footer block.
+- The timeout test in `evals/skills/task-plan/tests/` counts a zombie process as dead. Checked on macOS only.
+- Earlier evals are not rerun under the runner that keeps permission prompts on (owner's decision).
+
+Open:
+
+1. Installing the kit in every cloud session through an environment setup script. Not tested.
+2. Whether the timeout test now passes on Linux. Not run there.
 
 Where to work: measurements of record on the Mac, where earlier tables were produced and the personal skills can run. Cloud sessions for ideation, documentation and light probes. Every session ends with its work pushed.
 

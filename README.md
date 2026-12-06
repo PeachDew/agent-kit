@@ -35,7 +35,7 @@ flowchart TD
 | 2. `AGENTS.md` | Done. Frozen as v1 on 2026-12-06 (git tag `agents-v1`) | The file, the ledger, and reusable probes |
 | 3. Skills | Done for the ten existing skills (2026-12-06): five in the core set, five optional | Each existing skill kept, trimmed, rewritten, or dropped, with the numbers behind the call |
 | 4. Activation | Done. Installer tested against an empty home directory; the owner's Claude Code setup switched to it on 2026-12-06 | `install.sh` |
-| 5. Orchestration | Baseline done (2026-12-06): a plan file and a controller, shipped as the optional skill `task-plan`. Review and reset policy not built | Workflows built from files and headless runs, so they do not depend on one harness |
+| 5. Orchestration | Closed by the owner on 2026-12-06 as "nothing more needed for now". One piece exists, the optional skill `task-plan` (a plan file and a controller). Reopened only from an entry in `failures.md` | Workflows built from files and headless runs, so they do not depend on one harness |
 | 6. Upkeep | Ongoing | A `failures.md` inbox; probes rerun when the model or harness changes |
 
 `AGENTS.md` was settled before the skills because every skill is measured on top of it. Changing the file later would change every skill's baseline.
