@@ -117,6 +117,14 @@ check_blank_line 0 "after the header"
 # A footer line matches <token><:|#><value>, where token words are joined by '-'.
 FOOTER_RE='^[A-Za-z]+(-[A-Za-z]+)*(#[0-9]+|: .+)'
 BREAKING_RE='^BREAKING CHANGE: .+'
+# trailing_start is the index of the first line of the run of footer lines that
+# ends the message, or the line count when the message does not end in footers.
+trailing_start=${#LINES[@]}
+for (( i = ${#LINES[@]} - 1; i > 0; i-- )); do
+    [[ -z "${LINES[$i]}" ]] && continue
+    [[ "${LINES[$i]}" =~ $FOOTER_RE || "${LINES[$i]}" =~ $BREAKING_RE ]] || break
+    trailing_start=$i
+done
 prev_blank=0
 last_nonblank_idx=0
 for i in "${!LINES[@]}"; do
@@ -125,13 +133,11 @@ for i in "${!LINES[@]}"; do
         prev_blank=1
         continue
     fi
-    # A footer-like line that is not preceded by a blank line (and is not the
-    # header) is suspicious: it may be a missing separator.
-    if (( i > 0 )) && [[ "$prev_blank" -eq 0 ]]; then
-        if [[ "$line" =~ $FOOTER_RE && "$line" =~ ^[A-Z] ]] \
-           && [[ "${LINES[$((i-1))]}" =~ $FOOTER_RE || "${LINES[$((i-1))]}" =~ $BREAKING_RE ]]; then
-            err "footer line needs a blank line before it (line $((i+1))): '$line'"
-        fi
+    # The footer block must be separated from the body or header by a blank
+    # line. Footers may follow one another directly. Only the block that ends
+    # the message is checked, so a "Word: text" line inside the body passes.
+    if (( i > 0 && i == trailing_start )) && [[ "$prev_blank" -eq 0 ]]; then
+        err "footer line needs a blank line before it (line $((i+1))): '$line'"
     fi
     # BREAKING CHANGE must be uppercase and use a space, not a hyphen.
     if [[ "$line" =~ ^[Bb][Rr][Ee][Aa][Kk][Ii][Nn][Gg][[:space:]][Cc][Hh][Aa][Nn][Gg][Ee] ]]; then
