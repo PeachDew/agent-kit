@@ -9,7 +9,8 @@ One always-on instructions file (`AGENTS.md`) and a set of skills, written to wo
 | `AGENTS.md` | The always-on rules. Names no tool, skill, or path, so it works before anything else is installed |
 | `docs/substrate-ledger.md` | Why each rule exists, how it is checked, and what each probe run found |
 | `docs/substrate-triage.md` | Record of how the earlier `CLAUDE.md` was reduced to `AGENTS.md` |
-| `skills/<name>/` | One skill per directory: `SKILL.md`, its scripts and references, and its eval spec |
+| `skills/<name>/` | One skill per directory, only what ships: `SKILL.md`, its scripts and references |
+| `evals/skills/<name>/` | Everything used to measure that skill: eval specs, `results.md`, and `eval/` (builders, fixtures, answer keys, candidate versions, replies, metrics) |
 | `evals/substrate/probes.md` | The catalogue of probes for `AGENTS.md`: task, rule tested, pass condition |
 | `evals/substrate/` | Builders that generate eval specs, plus the replies and metrics of each round |
 
@@ -83,7 +84,7 @@ First result, from step 1: with `conventional-commits`, 12 of 12 attempts passed
 | Technical judgment with no single checkable outcome | A judge model that is not the model under test, blind to which arm produced the output, with a rubric fixed before any output is seen |
 | Taste (how a reply reads to the owner, its length) | The owner, on a blind sample |
 
-The rubric for technical judgment carries two criteria from the owner: prefer what makes the work most efficient and focused, and between a comfortable option and a better one that asks the reader to learn something, prefer the better one. The deciding cases are written up with reasons in each skill's `results.md`, so the owner can read why a verdict went the way it did.
+The rubric for technical judgment carries two criteria from the owner: prefer what makes the work most efficient and focused, and between a comfortable option and a better one that asks the reader to learn something, prefer the better one. The deciding cases are written up with reasons in each skill's `evals/skills/<name>/results.md`, so the owner can read why a verdict went the way it did.
 
 ## Running an eval
 
