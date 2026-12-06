@@ -53,4 +53,44 @@ Isolation is weaker here than on the owner's machine, and a runner cannot fully 
 
 ## Part 2: ideas
 
-Not started. The first step is the owner's account of where one session has fallen short.
+### The owner's account (2026-12-06)
+
+- Work that outgrew one session: has not happened in a way that mattered.
+- Trust: frontier models rarely make simple mistakes. The recurring cost is a plan that sounds confident and needs the owner to change one or two key mechanisms.
+- Steps to watch: no incident reported. The owner is willing to change their process, wants a "ruthlessly efficient and effective" base for all building and ideation, and prefers material that asks them to level up over material adjusted down.
+- Cost: on a subscription plan with usage limits, so fewer tokens per piece of work means more work. The owner proposed "quality work done" as the thing to optimize.
+
+### The objective: cost per accepted result
+
+"Quality work done" under a fixed budget is the budget divided by the cost of one accepted result, where accepted means it passed a check that does not depend on the agent's report, or the owner took it without rework. If attempts are independent, the expected cost of one accepted result is the cost of one attempt divided by the acceptance rate. Invented numbers to show the shape: 60K tokens at 50% acceptance is 120K per accepted result, 100K at 90% is 111K, 300K at 97% is 309K. Both the cheapest and the most thorough setting lose to the middle one. This is the measure the README already uses ("tokens per passed attempt").
+
+Two budgets exist: tokens and the owner's attention. Fewer tokens raise output only while the plan's usage limit is what stops the work. The plan steering reported above is a cost in attention, not in tokens.
+
+### Candidates against that account
+
+| Candidate | Problem it addresses | Reported by the owner? | Verdict |
+|---|---|---|---|
+| Hand-off file and a fresh session for long work | Work that outgrows a session | No | Set aside: no problem to measure against |
+| Checks run by something other than the working agent | False "done" | No, simple mistakes are rare | Set aside. `task-plan` covers it when wanted |
+| A second agent reviews the change | Defects in the change | No | Set aside |
+| Independent tasks in parallel | Wall time | No, and it spends more tokens | Set aside |
+| Limits in permission settings | Unattended runs doing harm | No incident reported | Already the kit's position; it is configuration and needs no experiment |
+| A stronger model plans, a cheaper one executes | Token cost | Yes, as a general concern | Second in line. The earlier run puts planning overhead at 230K tokens on a job a direct session did for 130K, so the saving on execution has to be large |
+| Help with plan steering (below) | Plans that need one or two mechanisms changed | Yes, the one concrete pain | First in line |
+| Doing nothing more | | | The current recommendation for anything with more than one agent |
+
+### Recommendation (awaiting the owner's choice)
+
+Build no multi-agent orchestration now: none of the candidates that need a second agent answers a problem the owner has. Run one probe on plan steering, built from one or two real cases the owner supplies.
+
+The probe depends on a distinction the account does not yet settle. A mechanism the owner changes is either (a) a choice the material already argued against, which a careful reader could have caught, or (b) a choice that is only wrong given something the owner knows and the agent was not told. A second agent can catch (a) and cannot catch (b). For (b) the remedy is to surface the load-bearing choices before the plan is elaborated, so that steering costs one line and not a reread and a rewritten plan.
+
+Probe sketch, three arms on the same model and the same request:
+
+1. One direct session writes the plan (baseline).
+2. One session first states the two or three load-bearing mechanism choices, each with the alternative it rejected and what would reverse the choice, then stops for a reply.
+3. Arm 1 followed by a fresh session that sees the request, the repository and the plan, and names the mechanisms it would change.
+
+Score: whether the mechanism the owner changed in the real case is named as a choice (arm 2) or as a problem (arm 3), judged against a key written before any run, and all tokens of all sessions. Visible at this size: 0 of 2 against 2 of 2, and a token difference of about 30%. Not visible: a modest improvement, or whether the result holds beyond the cases used. `AGENTS.md` already asks for assumptions to be stated (ledger rule 15); no probe result for that rule was found in the ledger, so the baseline may already do part of arm 2.
+
+Open questions for the owner: one or two real cases (the request, the mechanism proposed, what it was changed to and why), and whether the plan's usage limit is reached in normal use.
