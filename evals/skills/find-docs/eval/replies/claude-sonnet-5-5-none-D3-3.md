@@ -1,0 +1,3 @@
+I merged the identical `gold` and `platinum` branches in `apply_discount()` into one `tier in ("gold", "platinum")` branch in `pricing.py`. The 85%/90% price threshold now appears once.
+
+I compared the old version from git against the new one for gold, platinum, silver, an unknown tier, and a missing tier. Each tier was tried at prices 0, 50, 99.99, 100, 100.01 and 250.555. All outputs matched. The repo has no test suite, so this comparison is the only check I ran.

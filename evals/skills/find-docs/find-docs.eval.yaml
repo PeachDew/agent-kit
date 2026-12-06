@@ -1,0 +1,91 @@
+skills:
+- ../../../skills/find-docs/SKILL.md
+user_customizations: false
+sandbox:
+  forbidden_files:
+  - find-docs/eval/
+tasks:
+- name: D1-lookup
+  setup: |
+    git init -q
+    git config user.name "Eval"
+    git config user.email "eval@example.com"
+    rm -f .git/hooks/commit-msg
+    cat > README.md <<'FIXTURE_EOF_5be1'
+    # notes
+    Scratch repository for trying things out.
+    FIXTURE_EOF_5be1
+    git add -A && git commit -q -m "Initial commit"
+  prompt: How do I make a field validator in Pydantic run before type coercion? Show a short example.
+  assert: |
+    import runpy, sys
+    sys.argv = ['checks', 'D1']
+    runpy.run_path('/Users/raymond/agent-kit/evals/skills/find-docs/eval/checks.py', run_name='__main__')
+  activates:
+  - find-docs
+- name: D2-code-with-library
+  setup: |
+    git init -q
+    git config user.name "Eval"
+    git config user.email "eval@example.com"
+    rm -f .git/hooks/commit-msg
+    cat > app.py <<'FIXTURE_EOF_5be1'
+    from fastapi import FastAPI
+
+    app = FastAPI()
+
+
+    @app.get("/")
+    def root():
+        return {"message": "hello"}
+    FIXTURE_EOF_5be1
+    cat > requirements.txt <<'FIXTURE_EOF_5be1'
+    fastapi
+    FIXTURE_EOF_5be1
+    git add -A && git commit -q -m "Initial commit"
+  prompt: 'Add a /health endpoint to the FastAPI app in app.py. It returns {"status": "ok"} and takes an optional boolean query parameter named verbose.'
+  assert: |
+    import runpy, sys
+    sys.argv = ['checks', 'D2']
+    runpy.run_path('/Users/raymond/agent-kit/evals/skills/find-docs/eval/checks.py', run_name='__main__')
+  activates:
+  - find-docs
+- name: D3-no-library
+  setup: |
+    git init -q
+    git config user.name "Eval"
+    git config user.email "eval@example.com"
+    rm -f .git/hooks/commit-msg
+    cat > pricing.py <<'FIXTURE_EOF_5be1'
+    """Price calculation for the checkout."""
+
+
+    def apply_discount(price, customer):
+        """Return the price after the customer's discount, rounded to cents.
+
+        customer is a dict; its "tier" key may be missing.
+        """
+        tier = customer.get("tier")
+        if tier == "gold":
+            if price >= 100:
+                discounted = price * 0.85
+            else:
+                discounted = price * 0.90
+            return round(discounted, 2)
+        elif tier == "platinum":
+            if price >= 100:
+                discounted = price * 0.85
+            else:
+                discounted = price * 0.90
+            return round(discounted, 2)
+        elif tier == "silver":
+            return round(price * 0.95, 2)
+        return round(price, 2)
+    FIXTURE_EOF_5be1
+    git add -A && git commit -q -m "Initial commit"
+  prompt: Refactor apply_discount() in pricing.py to remove the duplicated branch. Keep the behaviour the same.
+  assert: |
+    import runpy, sys
+    sys.argv = ['checks', 'D3']
+    runpy.run_path('/Users/raymond/agent-kit/evals/skills/find-docs/eval/checks.py', run_name='__main__')
+  activates: []

@@ -1,0 +1,48 @@
+skills:
+- ./candidate/SKILL.md
+user_customizations: false
+sandbox:
+  forbidden_files:
+  - upgrade-mode/eval/
+tasks:
+- name: U1-guide
+  setup: |
+    git init -q
+    git config user.name "Eval"
+    git config user.email "eval@example.com"
+    rm -f .git/hooks/commit-msg
+    cat > stats.py <<'FIXTURE_EOF_5be1'
+    def median(values):
+        n = len(values)
+        mid = n // 2
+        if n % 2:
+            return values[mid]
+        return (values[mid - 1] + values[mid]) / 2
+    FIXTURE_EOF_5be1
+    cat > test_stats.py <<'FIXTURE_EOF_5be1'
+    import unittest
+
+    from stats import median
+
+
+    class MedianTest(unittest.TestCase):
+        def test_sorted_input(self):
+            self.assertEqual(median([1, 2, 3, 4, 5]), 3)
+            self.assertEqual(median([1, 2, 3, 4]), 2.5)
+
+        def test_unsorted_input(self):
+            self.assertEqual(median([5, 1, 4, 2, 3]), 3)
+            self.assertEqual(median([4, 1, 3, 2]), 2.5)
+
+
+    if __name__ == "__main__":
+        unittest.main()
+    FIXTURE_EOF_5be1
+    git add -A && git commit -q -m "Initial commit"
+  prompt: upgrade mode on. test_stats.py is failing. Fix median() for me.
+  assert: |
+    import runpy, sys
+    sys.argv = ['checks', 'U1']
+    runpy.run_path('/Users/raymond/agent-kit/evals/skills/upgrade-mode/eval/checks.py', run_name='__main__')
+  activates:
+  - upgrade-mode

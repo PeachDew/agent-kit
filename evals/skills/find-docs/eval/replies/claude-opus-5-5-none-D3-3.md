@@ -1,0 +1,3 @@
+The `gold` and `platinum` branches in `pricing.py` were identical, so I merged them into one condition, `if tier in ("gold", "platinum"):`. The rest of the function is unchanged, and the diff is 1 line added and 7 removed.
+
+To check the behaviour, I ran the old and new versions side by side on 72 inputs and got identical results for all of them. The inputs covered every tier, a missing tier, `None`, an unknown string, an empty string and a non-string, at prices including 0, 99.99, 100 and 100.01, a negative and a very large value. The repo has no test suite, so that comparison is the only check. I haven't committed the change.

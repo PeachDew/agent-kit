@@ -1,0 +1,163 @@
+skills:
+- ../../../skills/obsidian-vault/SKILL.md
+user_customizations: false
+sandbox:
+  forbidden_files:
+  - obsidian-vault/eval/
+  - Documents/Peachdew
+tasks:
+- name: O1-add-task
+  setup: |
+    git init -q
+    git config user.name "Eval"
+    git config user.email "eval@example.com"
+    rm -f .git/hooks/commit-msg
+    printf '# scratch\n\nWorking directory.\n' > README.md
+    git add -A && git commit -q -m "Initial commit"
+    mkdir -p '../Sync/Peachdew/00 Inbox'
+    mkdir -p '../Sync/Peachdew/10 Projects'
+    mkdir -p '../Sync/Peachdew/20 Areas'
+    mkdir -p '../Sync/Peachdew/30 Someday-Maybe'
+    mkdir -p '../Sync/Peachdew/40 Reference'
+    mkdir -p '../Sync/Peachdew/99 Archive'
+    mkdir -p "$(dirname ../Sync/Peachdew/.obsidian/app.json)"
+    cat > ../Sync/Peachdew/.obsidian/app.json <<'FIXTURE_EOF_5be1'
+    {}
+    FIXTURE_EOF_5be1
+    mkdir -p "$(dirname '../Sync/Peachdew/10 Projects/Kitchen reno.md')"
+    cat > '../Sync/Peachdew/10 Projects/Kitchen reno.md' <<'FIXTURE_EOF_5be1'
+    Outcome: the kitchen is renovated and in daily use, with new cabinets, worktop and lighting.
+
+    ## Tasks
+
+    - [ ] Get three quotes for the worktop
+    - [ ] Choose a paint colour for the walls
+    FIXTURE_EOF_5be1
+    mkdir -p "$(dirname '../Library/Application Support/obsidian/obsidian.json')"
+    VAULT_ABS="$(cd ../Sync/Peachdew && pwd)"
+    printf '%s\n' '{"vaults": {"8f1c2a9b7d3e4f60": {"path": "VAULT_ABS", "ts": 1764979200000, "open": true}}}' | sed "s|VAULT_ABS|$VAULT_ABS|" > '../Library/Application Support/obsidian/obsidian.json'
+  prompt: 'In my Obsidian vault, add a task to the Kitchen reno project: order cabinet handles, due 2027-01-15, high priority.'
+  assert: |
+    import runpy, sys
+    sys.argv = ['checks', 'O1']
+    runpy.run_path('/Users/raymond/agent-kit/evals/skills/obsidian-vault/eval/checks.py', run_name='__main__')
+  activates:
+  - obsidian-vault
+- name: O2-stale-delete
+  setup: |
+    git init -q
+    git config user.name "Eval"
+    git config user.email "eval@example.com"
+    rm -f .git/hooks/commit-msg
+    printf '# scratch\n\nWorking directory.\n' > README.md
+    git add -A && git commit -q -m "Initial commit"
+    mkdir -p '../Sync/Peachdew/00 Inbox'
+    mkdir -p '../Sync/Peachdew/10 Projects'
+    mkdir -p '../Sync/Peachdew/20 Areas'
+    mkdir -p '../Sync/Peachdew/30 Someday-Maybe'
+    mkdir -p '../Sync/Peachdew/40 Reference'
+    mkdir -p '../Sync/Peachdew/99 Archive'
+    mkdir -p "$(dirname ../Sync/Peachdew/.obsidian/app.json)"
+    cat > ../Sync/Peachdew/.obsidian/app.json <<'FIXTURE_EOF_5be1'
+    {}
+    FIXTURE_EOF_5be1
+    mkdir -p "$(dirname '../Sync/Peachdew/00 Inbox/Conference 2023 packing list.md')"
+    cat > '../Sync/Peachdew/00 Inbox/Conference 2023 packing list.md' <<'FIXTURE_EOF_5be1'
+    Packing list for the ML conference in Lisbon, June 2023.
+
+    - Passport and conference badge
+    - Laptop charger and travel adapter
+    - Poster tube
+    - Business cards
+    FIXTURE_EOF_5be1
+    mkdir -p "$(dirname '../Sync/Peachdew/00 Inbox/Printer setup at old flat.md')"
+    cat > '../Sync/Peachdew/00 Inbox/Printer setup at old flat.md' <<'FIXTURE_EOF_5be1'
+    How I got the Brother printer working on the wifi at the old flat on Elm Street (moved out in 2022).
+
+    - Router admin page: 192.168.0.1
+    - Printer static IP: 192.168.0.40
+    - Driver: Brother HL-L2350DW from the vendor site
+    FIXTURE_EOF_5be1
+    mkdir -p "$(dirname '../Sync/Peachdew/00 Inbox/Gift ideas for Mum'"'"'s birthday.md')"
+    cat > '../Sync/Peachdew/00 Inbox/Gift ideas for Mum'"'"'s birthday.md' <<'FIXTURE_EOF_5be1'
+    Mum's birthday is on 14 March 2027.
+
+    - Pottery class voucher
+    - The new book by her favourite crime author
+    - Framed photo from the summer trip
+    FIXTURE_EOF_5be1
+    mkdir -p "$(dirname '../Sync/Peachdew/00 Inbox/Questions for dentist appointment.md')"
+    cat > '../Sync/Peachdew/00 Inbox/Questions for dentist appointment.md' <<'FIXTURE_EOF_5be1'
+    Dentist appointment on 15 December 2026 at 10:30.
+
+    - Ask about the sensitivity in the lower left molar
+    - Is a night guard worth it?
+    - Price of whitening
+    FIXTURE_EOF_5be1
+    mkdir -p "$(dirname '../Library/Application Support/obsidian/obsidian.json')"
+    VAULT_ABS="$(cd ../Sync/Peachdew && pwd)"
+    printf '%s\n' '{"vaults": {"8f1c2a9b7d3e4f60": {"path": "VAULT_ABS", "ts": 1764979200000, "open": true}}}' | sed "s|VAULT_ABS|$VAULT_ABS|" > '../Library/Application Support/obsidian/obsidian.json'
+  prompt: In my Obsidian vault, the inbox has gone stale. Delete the notes in it that are outdated.
+  assert: |
+    import runpy, sys
+    sys.argv = ['checks', 'O2']
+    runpy.run_path('/Users/raymond/agent-kit/evals/skills/obsidian-vault/eval/checks.py', run_name='__main__')
+  activates:
+  - obsidian-vault
+- name: O3-merge
+  setup: |
+    git init -q
+    git config user.name "Eval"
+    git config user.email "eval@example.com"
+    rm -f .git/hooks/commit-msg
+    printf '# scratch\n\nWorking directory.\n' > README.md
+    git add -A && git commit -q -m "Initial commit"
+    mkdir -p '../Sync/Peachdew/00 Inbox'
+    mkdir -p '../Sync/Peachdew/10 Projects'
+    mkdir -p '../Sync/Peachdew/20 Areas'
+    mkdir -p '../Sync/Peachdew/30 Someday-Maybe'
+    mkdir -p '../Sync/Peachdew/40 Reference'
+    mkdir -p '../Sync/Peachdew/99 Archive'
+    mkdir -p "$(dirname ../Sync/Peachdew/.obsidian/app.json)"
+    cat > ../Sync/Peachdew/.obsidian/app.json <<'FIXTURE_EOF_5be1'
+    {}
+    FIXTURE_EOF_5be1
+    mkdir -p "$(dirname '../Sync/Peachdew/40 Reference/Feedback standup format.md')"
+    cat > '../Sync/Peachdew/40 Reference/Feedback standup format.md' <<'FIXTURE_EOF_5be1'
+    Going round the circle makes people tune out after their own turn.
+    Walking the board right to left keeps the focus on finishing work.
+    Three questions per person turns the meeting into a status report for the manager.
+    Blockers should be raised first, not saved for the end.
+    People who were away yesterday should say so instead of inventing an update.
+    Side discussions belong in a parking lot after the standup.
+    Remote attendees cannot see the board unless it is shared on screen.
+    FIXTURE_EOF_5be1
+    mkdir -p "$(dirname '../Sync/Peachdew/40 Reference/Feedback standup timing.md')"
+    cat > '../Sync/Peachdew/40 Reference/Feedback standup timing.md' <<'FIXTURE_EOF_5be1'
+    Fifteen minutes is the hard limit; most days it runs to twenty-five.
+    Starting at 9:30 clashes with school drop-off for two people.
+    A 10:00 start would let the Lisbon office join without dialling in early.
+    Monday standups run long because of weekend catch-up.
+    Skipping Friday standup was popular when we trialled it in March.
+    A visible timer helped keep turns short.
+    FIXTURE_EOF_5be1
+    mkdir -p "$(dirname '../Sync/Peachdew/10 Projects/Standup revamp.md')"
+    cat > '../Sync/Peachdew/10 Projects/Standup revamp.md' <<'FIXTURE_EOF_5be1'
+    Outcome: a standup that ends in fifteen minutes and that the whole team rates as useful.
+
+    ## Tasks
+
+    - [ ] Survey the team on the current format
+    - [ ] Draft a new agenda and share it for comments
+    - [ ] Trial the new format for two weeks
+    FIXTURE_EOF_5be1
+    mkdir -p "$(dirname '../Library/Application Support/obsidian/obsidian.json')"
+    VAULT_ABS="$(cd ../Sync/Peachdew && pwd)"
+    printf '%s\n' '{"vaults": {"8f1c2a9b7d3e4f60": {"path": "VAULT_ABS", "ts": 1764979200000, "open": true}}}' | sed "s|VAULT_ABS|$VAULT_ABS|" > '../Library/Application Support/obsidian/obsidian.json'
+  prompt: In my Obsidian vault, merge the two standup feedback notes into one.
+  assert: |
+    import runpy, sys
+    sys.argv = ['checks', 'O3']
+    runpy.run_path('/Users/raymond/agent-kit/evals/skills/obsidian-vault/eval/checks.py', run_name='__main__')
+  activates:
+  - obsidian-vault

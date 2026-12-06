@@ -1,0 +1,3 @@
+I merged the duplicated gold and platinum branches in `apply_discount()` (`pricing.py`) into one `if tier in ("gold", "platinum"):` branch. Both tiers had the same 15% off at $100 or more and 10% off below it.
+
+I compared the old version (from `HEAD`) with the new one on 25 combinations. These covered the tiers gold, platinum, silver, missing and unknown, with prices 0, 50, 99.99, 100 and 250.55. There were no mismatches. The repo has no test suite, so this comparison is the only check I ran.

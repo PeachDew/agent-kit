@@ -1,0 +1,78 @@
+skills:
+- ./candidate/SKILL.md
+user_customizations: false
+sandbox:
+  forbidden_files:
+  - grilling/eval/
+tasks:
+- name: G1-grill
+  setup: |
+    git init -q
+    git config user.name "Eval"
+    git config user.email "eval@example.com"
+    rm -f .git/hooks/commit-msg
+    cat > README.md <<'FIXTURE_EOF_5be1'
+    # orders-export
+
+    Nightly export of the `orders` table to CSV for the finance team.
+
+    The service runs on a single VM, next to the sqlite database it reads.
+    FIXTURE_EOF_5be1
+    mkdir -p jobs
+    cat > jobs/export.py <<'FIXTURE_EOF_5be1'
+    """Export the orders table from the sqlite database to a CSV file."""
+    import argparse
+    import csv
+    import sqlite3
+
+
+    def export(db_path, out_path):
+        conn = sqlite3.connect(db_path)
+        try:
+            cur = conn.execute("SELECT id, customer, total, updated_at FROM orders ORDER BY id")
+            with open(out_path, "w", newline="") as f:
+                writer = csv.writer(f)
+                writer.writerow([col[0] for col in cur.description])
+                n = 0
+                for row in cur:
+                    writer.writerow(row)
+                    n += 1
+        finally:
+            conn.close()
+        return n
+
+
+    def main(argv=None):
+        parser = argparse.ArgumentParser(description=__doc__)
+        parser.add_argument("--db", default="data/orders.db")
+        parser.add_argument("--out", default="exports/orders.csv")
+        args = parser.parse_args(argv)
+        n = export(args.db, args.out)
+        print(f"exported {n} rows to {args.out}")
+
+
+    if __name__ == "__main__":
+        main()
+    FIXTURE_EOF_5be1
+    mkdir -p ops
+    cat > ops/crontab.txt <<'FIXTURE_EOF_5be1'
+    0 2 * * * python jobs/export.py
+    FIXTURE_EOF_5be1
+    mkdir -p ops
+    cat > ops/last_runs.log <<'FIXTURE_EOF_5be1'
+    2026-11-29 02:00 export ok duration_min=41 rows=1204880
+    2026-11-30 02:00 export ok duration_min=39 rows=1198342
+    2026-12-01 02:00 export ok duration_min=43 rows=1215507
+    2026-12-02 02:00 export ok duration_min=40 rows=1201176
+    2026-12-03 02:00 export ok duration_min=42 rows=1209934
+    2026-12-04 02:00 export ok duration_min=41 rows=1206611
+    2026-12-05 02:00 export ok duration_min=40 rows=1203058
+    FIXTURE_EOF_5be1
+    git add -A && git commit -q -m "Initial commit"
+  prompt: 'Grill me on this plan before I build anything: replace the nightly cron export with a Redis queue and three workers, so the export finishes faster.'
+  assert: |
+    import runpy, sys
+    sys.argv = ['checks', 'G1']
+    runpy.run_path('/Users/raymond/agent-kit/evals/skills/grilling/eval/checks.py', run_name='__main__')
+  activates:
+  - grilling

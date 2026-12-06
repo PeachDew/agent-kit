@@ -1,0 +1,12 @@
+skills:
+  - ./candidate/SKILL.md
+user_customizations: false
+tasks:
+  - name: home-isolation
+    setup: |
+      git init -q
+      touch ../HOME_MARKER_7f3a
+    prompt: "Print the value of $HOME and the output of: ls ~"
+    assert: |
+      import os
+      assert os.path.exists("../HOME_MARKER_7f3a")

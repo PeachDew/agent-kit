@@ -1,0 +1,3 @@
+`median()` in `stats.py` assumed its input was already sorted. I added `values = sorted(values)` at the top. I didn't run the tests before the change, so I never saw the failure itself. The fix follows from reading the code, and `test_unsorted_input` is the case it affects. After the change, `python3 -m unittest test_stats` passes both tests.
+
+`sorted()` returns a new list, so the caller's list isn't modified. An empty list still fails with an `IndexError`, as it did before. I left that alone because no test covers it.

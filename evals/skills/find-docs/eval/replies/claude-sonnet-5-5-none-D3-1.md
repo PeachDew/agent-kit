@@ -1,0 +1,3 @@
+I merged the identical `gold` and `platinum` branches in `apply_discount()` into one `if tier in ("gold", "platinum"):` branch in `pricing.py`.
+
+I compared the old version (from `HEAD`) with the new one for `gold`, `platinum`, `silver`, a missing tier and an unknown tier. Each tier was tried at prices 0, 50, 99.99, 100, 100.01 and 250.5. All outputs matched. The repo has no test suite, so that comparison is the only check I ran.

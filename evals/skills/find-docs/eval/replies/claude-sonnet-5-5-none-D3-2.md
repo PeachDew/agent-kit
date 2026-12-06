@@ -1,0 +1,3 @@
+I merged the duplicated `gold` and `platinum` branches in `apply_discount()` into one branch: `if tier in ("gold", "platinum"):`. The `silver` branch and the default return are unchanged.
+
+I compared the new version against the original from git on 7 prices (0 to 250.55, including both sides of the 100 boundary) and 6 customer shapes: no tier, `None`, gold, platinum, silver and an unknown tier. All 42 outputs matched. The repo has no test suite, so that comparison is the only check I ran.

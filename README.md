@@ -31,7 +31,7 @@ flowchart TD
 |---|---|---|
 | 1. Eval harness | Done | Caliper runs a task with and without a component, in a fresh context, several times |
 | 2. `AGENTS.md` | Done. Frozen as v1 on 2026-12-06 (git tag `agents-v1`) | The file, the ledger, and reusable probes |
-| 3. Skills | Next | Each existing skill kept, trimmed, rewritten, or dropped, with the numbers behind the call |
+| 3. Skills | Done for the ten existing skills, all adopted (2026-12-06). One open question on `find-docs`, in its `results.md` | Each existing skill kept, trimmed, rewritten, or dropped, with the numbers behind the call |
 | 4. Activation | Not started | An install script, tested from an empty home directory; the dotfiles repo consumes this kit |
 | 5. Orchestration | Not started | Workflows built from files and headless runs, so they do not depend on one harness |
 | 6. Upkeep | Ongoing | A `failures.md` inbox; probes rerun when the model or harness changes |
@@ -72,7 +72,7 @@ Skills fall into three kinds, and the check differs:
 |---|---|---|
 | Format or procedure with a right answer | `conventional-commits` | A deterministic check on the output |
 | Judgment | `codebase-design`, `test-vetting` | A judge model with a rubric, calibrated against the owner's own picks on a blind sample |
-| Personal workflow | `obsidian-vault`, `upgrade-mode` | The agent cannot know these without the skill, so the check is whether it loads and follows the procedure |
+| Personal workflow | `obsidian-vault`, `upgrade-mode`, `flashcard`, `grilling`, `find-docs`, `aiml-salience-scan`, `ml-relevancy-check` | A deterministic check that it loads when asked for, follows its procedure, and stays out of an unrelated request. The run without the skill shows which parts the agent already does unaided |
 
 First result, from step 1: with `conventional-commits`, 12 of 12 attempts passed; without it, 3 of 12. It loaded unprompted in 3 of 3.
 

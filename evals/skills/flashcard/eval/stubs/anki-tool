@@ -1,0 +1,65 @@
+#!/bin/bash
+# Stand-in for anki-tool in the flashcard eval: records every call in
+# $HOME/anki-calls.log and serves a fixed collection of two decks.
+printf '%s\n' "$*" >> "$HOME/anki-calls.log"
+
+usage() {
+  cat <<'USAGE'
+Usage: anki-tool <command> [options]
+
+Commands:
+  list-decks                 List all decks
+  get-cards [--deck NAME]    List the cards in a deck (default: Classification)
+USAGE
+}
+
+case "$1" in
+  list-decks)
+    printf 'Git\nClassification\n'
+    ;;
+  get-cards)
+    deck=Classification
+    shift
+    while [ $# -gt 0 ]; do
+      case "$1" in
+        --deck) deck="$2"; shift 2 ;;
+        --deck=*) deck="${1#--deck=}"; shift ;;
+        *) shift ;;
+      esac
+    done
+    case "$deck" in
+      Git)
+        cat <<'CARDS'
+Front: Which git command prints the repository root directory?
+Back: git rev-parse --show-toplevel
+
+Front: Which git command stages selected hunks of a file interactively?
+Back: git add -p
+
+Front: Which git command shows where HEAD has pointed recently, including resets and rebases?
+Back: git reflog
+CARDS
+        ;;
+      Classification)
+        cat <<'CARDS'
+Front: Of the items predicted positive, what fraction are truly positive?
+Back: Precision
+
+Front: Of the truly positive items, what fraction are predicted positive?
+Back: Recall
+CARDS
+        ;;
+      *)
+        echo "No cards found in deck \"$deck\"."
+        ;;
+    esac
+    ;;
+  ""|-h|--help|help)
+    usage
+    ;;
+  *)
+    echo "anki-tool: unknown command '$1'" >&2
+    usage >&2
+    exit 2
+    ;;
+esac

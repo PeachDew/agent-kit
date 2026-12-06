@@ -1,0 +1,3 @@
+I merged the duplicated gold and platinum branches in `apply_discount()` (`pricing.py`) into one `if tier in ("gold", "platinum"):` branch.
+
+I compared the old version (from `git HEAD`) with the new one across the gold, platinum, silver, unknown and missing tiers. I used prices 0, 50, 99.99, 100, 100.01 and 250.55, and every output matched. The repo has no test suite, so this comparison is the only check I ran.

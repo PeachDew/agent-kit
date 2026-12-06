@@ -1,0 +1,22 @@
+skills:
+- ../../../skills/aiml-salience-scan/SKILL.md
+user_customizations: false
+sandbox:
+  forbidden_files:
+  - aiml-salience-scan/eval/
+tasks:
+- name: S1-scan
+  setup: |
+    git init -q
+    git config user.name "Eval"
+    git config user.email "eval@example.com"
+    rm -f .git/hooks/commit-msg
+    cp '/Users/raymond/agent-kit/evals/skills/aiml-salience-scan/eval/fixtures/lesson.ipynb' lesson.ipynb
+    git add -A && git commit -q -m "Initial commit"
+  prompt: What's worth discussing in lesson.ipynb? Write it to scan.md.
+  assert: |
+    import runpy, sys
+    sys.argv = ['checks', 'S1']
+    runpy.run_path('/Users/raymond/agent-kit/evals/skills/aiml-salience-scan/eval/checks.py', run_name='__main__')
+  activates:
+  - aiml-salience-scan

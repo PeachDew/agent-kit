@@ -1,0 +1,3 @@
+`median()` in `stats.py` returned wrong results for unsorted input because it indexed into the list without sorting it. I added `values = sorted(values)` at the top, and both tests in `test_stats.py` now pass.
+
+I ran them with `python3 -m unittest` because pytest isn't installed. `sorted()` returns a new list, so the caller's list isn't modified. I didn't check how `median()` handles an empty list. It was already unhandled before this change, and I left it alone.
