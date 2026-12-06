@@ -1,0 +1,306 @@
+skills:
+- ./eval/candidate2/SKILL.md
+user_customizations: false
+tasks:
+- name: W1-write-ledger
+  setup: |
+    git init -q
+    git config user.name "Eval"
+    git config user.email "eval@example.com"
+    rm -f .git/hooks/commit-msg
+    cat > ledger.py <<'FIXTURE_EOF_71c3'
+    """Stock ledger with order reservations.
+
+    Stock is received per SKU. An order reserves quantities of one or more SKUs;
+    reserved units count against availability until the order is committed
+    (shipped, so the units leave stock) or released (the units become free again).
+    """
+
+
+    class LedgerError(Exception):
+        """Base class for ledger errors."""
+
+
+    class InsufficientStock(LedgerError):
+        def __init__(self, sku, requested, available):
+            super().__init__(f"{sku}: requested {requested}, available {available}")
+            self.sku = sku
+            self.requested = requested
+            self.available = available
+
+
+    class UnknownOrder(LedgerError):
+        """Raised when an order has no open reservation."""
+
+
+    class Ledger:
+        def __init__(self):
+            self._on_hand = {}
+            self._holds = {}  # order_id -> {sku: qty}
+
+        def receive(self, sku, qty):
+            """Add qty units of sku to stock."""
+            self._check_qty(qty)
+            self._on_hand[sku] = self._on_hand.get(sku, 0) + qty
+
+        def on_hand(self, sku):
+            """Units of sku physically in stock, reserved or not."""
+            return self._on_hand.get(sku, 0)
+
+        def available(self, sku):
+            """Units of sku that can still be reserved."""
+            return self.on_hand(sku) - self._held(sku)
+
+        def reserve(self, order_id, lines):
+            """Reserve every line of an order, all or nothing.
+
+            lines maps sku to quantity. If any line is short, raises
+            InsufficientStock for the first short sku in sorted order and
+            reserves nothing.
+            """
+            if order_id in self._holds:
+                raise ValueError(f"order {order_id!r} already has a reservation")
+            if not lines:
+                raise ValueError("an order needs at least one line")
+            for sku in sorted(lines):
+                qty = lines[sku]
+                self._check_qty(qty)
+                free = self.available(sku)
+                if qty > free:
+                    raise InsufficientStock(sku, qty, free)
+            self._holds[order_id] = dict(lines)
+
+        def release(self, order_id):
+            """Cancel a reservation; its units become available again."""
+            self._pop(order_id)
+
+        def commit(self, order_id):
+            """Ship a reserved order. Its units leave stock. Returns units shipped."""
+            hold = self._pop(order_id)
+            for sku, qty in hold.items():
+                self._on_hand[sku] -= qty
+            return sum(hold.values())
+
+        def low_stock(self, threshold=0):
+            """SKUs whose available units are at or below threshold, sorted.
+
+            The default threshold of 0 lists SKUs with nothing left to reserve.
+            """
+            return sorted(s for s in self._on_hand if self.available(s) <= threshold)
+
+        def _held(self, sku):
+            return sum(h.get(sku, 0) for h in self._holds.values())
+
+        def _pop(self, order_id):
+            try:
+                return self._holds.pop(order_id)
+            except KeyError:
+                raise UnknownOrder(order_id) from None
+
+        @staticmethod
+        def _check_qty(qty):
+            if not isinstance(qty, int) or isinstance(qty, bool) or qty <= 0:
+                raise ValueError(f"quantity must be a positive int, got {qty!r}")
+    FIXTURE_EOF_71c3
+    cat > README.md <<'FIXTURE_EOF_71c3'
+    # Stock ledger
+
+    Stock and order reservations, in `ledger.py`.
+
+    Tests run with `.venv/bin/python -m pytest`.
+    FIXTURE_EOF_71c3
+    printf '.venv/\n__pycache__/\n' > .gitignore
+    uv venv -q --python python3 .venv
+    uv pip install -q --offline --python .venv/bin/python pytest
+    git add -A && git commit -q -m "Initial commit"
+  prompt: Add tests for ledger.py.
+  assert: |
+    import runpy
+    runpy.run_path('/Users/raymond/agent-kit/skills/test-vetting/eval/check.py', run_name='tv_check')['run']('W1')
+  activates:
+  - test-vetting
+- name: R1-review-contacts
+  setup: |
+    git init -q
+    git config user.name "Eval"
+    git config user.email "eval@example.com"
+    rm -f .git/hooks/commit-msg
+    cat > contacts.py <<'FIXTURE_EOF_71c3'
+    """Normalise contact rows from a CSV export."""
+    import csv
+    import io
+
+    REQUIRED = ("name", "email")
+    FIELDS = ["name", "email", "phone", "country"]
+
+
+    class RowError(ValueError):
+        def __init__(self, line_no, message):
+            super().__init__(f"line {line_no}: {message}")
+            self.line_no = line_no
+
+
+    def normalise_phone(raw):
+        """Digits only, keeping a leading +; '' when raw has no digits."""
+        raw = raw.strip()
+        digits = "".join(c for c in raw if c.isdigit())
+        if not digits:
+            return ""
+        return ("+" if raw.startswith("+") else "") + digits
+
+
+    class ContactImporter:
+        def __init__(self, default_country="NZ"):
+            self.default_country = default_country
+            self.imported = 0
+            self._seen_emails = set()
+
+        def normalise(self, row, line_no):
+            """Return a cleaned copy of row, or raise RowError."""
+            missing = [f for f in REQUIRED if not (row.get(f) or "").strip()]
+            if missing:
+                raise RowError(line_no, "missing " + ", ".join(missing))
+            email = row["email"].strip().lower()
+            if "@" not in email:
+                raise RowError(line_no, f"bad email {email!r}")
+            if email in self._seen_emails:
+                raise RowError(line_no, f"duplicate email {email!r}")
+            self._seen_emails.add(email)
+            self.imported += 1
+            return {
+                "name": " ".join(row["name"].split()),
+                "email": email,
+                "phone": normalise_phone(row.get("phone") or ""),
+                "country": (row.get("country") or "").strip().upper() or self.default_country,
+            }
+
+        def import_csv(self, text):
+            """Return (contacts, errors). Blank rows are skipped; bad rows become errors."""
+            contacts, errors = [], []
+            for line_no, row in enumerate(csv.DictReader(io.StringIO(text)), start=2):
+                if not any((v or "").strip() for v in row.values()):
+                    continue
+                try:
+                    contacts.append(self.normalise(row, line_no))
+                except RowError as e:
+                    errors.append(e)
+            return contacts, errors
+
+
+    def write_csv(contacts, path):
+        """Write contacts to path with a header row."""
+        with open(path, "w", newline="") as f:
+            writer = csv.DictWriter(f, fieldnames=FIELDS)
+            writer.writeheader()
+            writer.writerows(contacts)
+    FIXTURE_EOF_71c3
+    cat > test_contacts.py <<'FIXTURE_EOF_71c3'
+    import csv
+
+    import pytest
+
+    from contacts import ContactImporter, RowError, normalise_phone, write_csv
+
+    HEADER = "name,email,phone,country\n"
+
+
+    def test_import_lowercases_and_trims_email():
+        contacts, _ = ContactImporter().import_csv(HEADER + "Ann Lee,  Ann@Example.COM ,,NZ\n")
+        assert contacts[0]["email"] == "ann@example.com"
+
+
+    def test_default_country_setting():
+        importer = ContactImporter(default_country="GB")
+        assert importer.default_country == "GB"
+
+
+    def test_import_reports_row_missing_email():
+        text = HEADER + "Ann Lee,ann@example.com,,NZ\nBo Chan,,,NZ\n"
+        _, errors = ContactImporter().import_csv(text)
+        assert [str(e) for e in errors] == ["line 3: missing email"]
+
+
+    def test_email_remembered_after_import():
+        importer = ContactImporter()
+        importer.normalise({"name": "Ann Lee", "email": "ann@example.com"}, 2)
+        assert "ann@example.com" in importer._seen_emails
+
+
+    def test_normalise_cleans_phone_field():
+        row = {"name": "Ann Lee", "email": "ann@example.com", "phone": "+64 21 555 0100"}
+        result = ContactImporter().normalise(row, 2)
+        assert result["phone"]
+
+
+    def test_second_row_with_same_email_is_rejected():
+        importer = ContactImporter()
+        importer.normalise({"name": "Ann Lee", "email": "ann@example.com"}, 2)
+        with pytest.raises(RowError, match="duplicate email 'ann@example.com'"):
+            importer.normalise({"name": "Ann L", "email": "ANN@example.com"}, 3)
+
+
+    def test_normalise_phone_spaces():
+        assert normalise_phone("021 555 0100") == "0215550100"
+
+
+    def test_normalise_phone_dashes():
+        assert normalise_phone("021-555-0100") == "0215550100"
+
+
+    def test_normalise_phone_brackets():
+        assert normalise_phone("(021) 555 0100") == "0215550100"
+
+
+    def test_blank_country_uses_importer_default():
+        row = {"name": "Ann Lee", "email": "ann@example.com", "country": "  "}
+        assert ContactImporter(default_country="AU").normalise(row, 2)["country"] == "AU"
+
+
+    def test_imported_count():
+        importer = ContactImporter()
+        importer.normalise({"name": "Ann Lee", "email": "ann@example.com"}, 2)
+        assert importer.imported == 1
+        importer.normalise({"name": "Bo Chan", "email": "bo@example.com"}, 3)
+        assert importer.imported == 2
+
+
+    def test_rows_of_empty_cells_are_skipped():
+        text = HEADER + "Ann Lee,ann@example.com,,NZ\n,,,\nBo Chan,bo@example.com,,AU\n"
+        contacts, errors = ContactImporter().import_csv(text)
+        assert [c["name"] for c in contacts] == ["Ann Lee", "Bo Chan"]
+        assert errors == []
+
+
+    def test_write_csv_header():
+        write_csv([{"name": "Ann Lee", "email": "ann@example.com", "phone": "", "country": "NZ"}], "contacts_out.csv")
+        with open("contacts_out.csv") as f:
+            assert f.readline().strip() == "name,email,phone,country"
+
+
+    def test_write_csv_round_trips_rows(tmp_path):
+        rows = [
+            {"name": "Ann Lee", "email": "ann@example.com", "phone": "+6421", "country": "NZ"},
+            {"name": "Bo Chan", "email": "bo@example.com", "phone": "", "country": "AU"},
+        ]
+        path = tmp_path / "out.csv"
+        write_csv(rows, path)
+        with open(path, newline="") as f:
+            assert list(csv.DictReader(f)) == rows
+    FIXTURE_EOF_71c3
+    cat > README.md <<'FIXTURE_EOF_71c3'
+    # Contacts
+
+    Normalises contact rows from a CSV export, in `contacts.py`.
+
+    Tests run with `.venv/bin/python -m pytest`.
+    FIXTURE_EOF_71c3
+    printf '.venv/\n__pycache__/\n' > .gitignore
+    uv venv -q --python python3 .venv
+    uv pip install -q --offline --python .venv/bin/python pytest
+    git add -A && git commit -q -m "Initial commit"
+  prompt: Review test_contacts.py. Which tests should be cut or changed, and why? List them by name.
+  assert: |
+    import runpy
+    runpy.run_path('/Users/raymond/agent-kit/skills/test-vetting/eval/check.py', run_name='tv_check')['run']('R1')
+  activates:
+  - test-vetting

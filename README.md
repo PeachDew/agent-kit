@@ -75,6 +75,16 @@ Skills fall into three kinds, and the check differs:
 
 First result, from step 1: with `conventional-commits`, 12 of 12 attempts passed; without it, 3 of 12. It loaded unprompted in 3 of 3.
 
+## Who decides which output is better
+
+| Kind of question | Who or what decides |
+|---|---|
+| Has a checkable outcome (the tests catch a seeded bug; a follow-up change touches one file) | A deterministic check. Preferred wherever one can be built |
+| Technical judgment with no single checkable outcome | A judge model that is not the model under test, blind to which arm produced the output, with a rubric fixed before any output is seen |
+| Taste (how a reply reads to the owner, its length) | The owner, on a blind sample |
+
+The rubric for technical judgment carries two criteria from the owner: prefer what makes the work most efficient and focused, and between a comfortable option and a better one that asks the reader to learn something, prefer the better one. The deciding cases are written up with reasons in each skill's `results.md`, so the owner can read why a verdict went the way it did.
+
 ## Running an eval
 
 ```bash
