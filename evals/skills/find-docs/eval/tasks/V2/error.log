@@ -1,0 +1,19 @@
+$ python db.py
+Traceback (most recent call last):
+  File "/srv/app/.venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py", line 1414, in execute
+    meth = statement._execute_on_connection
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'str' object has no attribute '_execute_on_connection'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/srv/app/db.py", line 12, in <module>
+    print(ping())
+          ^^^^^^
+  File "/srv/app/db.py", line 8, in ping
+    return conn.execute("SELECT 1").scalar()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/srv/app/.venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py", line 1416, in execute
+    raise exc.ObjectNotExecutableError(statement) from err
+sqlalchemy.exc.ObjectNotExecutableError: Not an executable object: 'SELECT 1'

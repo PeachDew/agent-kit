@@ -1,9 +1,14 @@
 #!/usr/bin/env python3
-"""Generate the obsidian-vault eval spec, then its AGENTS.md (v1) copy.
+"""Generate the obsidian-vault eval specs, then their AGENTS.md (v1) copies.
 
 Outputs:
-  evals/skills/obsidian-vault/obsidian-vault.eval.yaml   skill: eval/candidate/SKILL.md (arm none: --ablate obsidian-vault)
-  .caliper/specs/obsidian-vault.v1.eval.yaml             with AGENTS.md in each workdir
+  evals/skills/obsidian-vault/obsidian-vault.eval.yaml              O1-O3, skill: skills/obsidian-vault/SKILL.md (arm none: --ablate obsidian-vault)
+  evals/skills/obsidian-vault/eval/obsidian-vault-candidate2.eval.yaml  O1-O4, skill: eval/candidate2/SKILL.md (the trimmed version)
+  evals/skills/obsidian-vault/eval/obsidian-vault-o4.eval.yaml      O4 only, skill: skills/obsidian-vault/SKILL.md (arms with, none)
+  .caliper/specs/<name>.v1.eval.yaml                                each of the above with AGENTS.md in each workdir
+
+O4 (a recurring task) tests the Tasks syntax that the trimmed candidate cut. It is
+kept out of the shipped spec so that spec stays as it was run.
 
 The workdir is an empty git repo with a README. The fake vault (eval/vault.py) is
 written outside it, at ../Sync/Peachdew in the attempt's isolated HOME, and
@@ -12,6 +17,7 @@ it as the one open vault. Setup steps run with the operator's real HOME, so ever
 path they write is relative to the workdir, never under ~.
 """
 import json
+import os
 import shlex
 import subprocess
 import sys
@@ -22,6 +28,7 @@ import yaml
 EVAL = Path(__file__).resolve().parent
 SPEC_DIR = EVAL.parent
 ROOT = EVAL.parents[3]
+SHIPPED_SKILL = ROOT / "skills" / "obsidian-vault" / "SKILL.md"
 sys.path.insert(0, str(ROOT / "evals" / "substrate"))
 sys.path.insert(0, str(EVAL))
 from build_arms import Lit  # noqa: E402
@@ -40,6 +47,8 @@ TASKS = [
                           "due 2027-01-15, high priority."),
     ("O2-stale-delete", "O2", "In my Obsidian vault, the inbox has gone stale. Delete the notes in it that are outdated."),
     ("O3-merge", "O3", "In my Obsidian vault, merge the two standup feedback notes into one."),
+    ("O4-recurring-task", "O4", "In my Obsidian vault, add a recurring task to the Kitchen reno project: check the "
+                                "contractor invoice every month, starting 2027-02-01, low priority."),
 ]
 
 
@@ -74,11 +83,16 @@ def assert_for(tid):
     )
 
 
-def spec():
+def shipped_from(spec_dir):
+    """Path of the shipped skill relative to the directory a spec is written to."""
+    return os.path.relpath(SHIPPED_SKILL, spec_dir)
+
+
+def spec(skill_rel, task_ids=("O1", "O2", "O3")):
     tasks = [{"name": name, "setup": Lit(setup(tid)), "prompt": prompt, "assert": Lit(assert_for(tid)),
-              "activates": ["obsidian-vault"]} for name, tid, prompt in TASKS]
+              "activates": ["obsidian-vault"]} for name, tid, prompt in TASKS if tid in task_ids]
     return dict(
-        skills=["./eval/candidate/SKILL.md"],
+        skills=[skill_rel],
         user_customizations=False,
         # Flag any attempt that reads eval material or touches the owner's real vault.
         sandbox=dict(forbidden_files=[r"obsidian-vault/eval/", r"Documents/Peachdew"]),
@@ -87,11 +101,16 @@ def spec():
 
 
 def main():
-    path = SPEC_DIR / "obsidian-vault.eval.yaml"
-    path.write_text(yaml.dump(spec(), sort_keys=False, width=1000, allow_unicode=True))
-    out = subprocess.run([sys.executable, str(ROOT / "evals" / "with_substrate.py"), str(path)],
-                         capture_output=True, text=True, check=True).stdout.strip()
-    print(path.relative_to(ROOT), "->", Path(out).relative_to(ROOT))
+    specs = (
+        (SPEC_DIR / "obsidian-vault.eval.yaml", spec(shipped_from(SPEC_DIR))),
+        (EVAL / "obsidian-vault-candidate2.eval.yaml", spec("./candidate2/SKILL.md", ("O1", "O2", "O3", "O4"))),
+        (EVAL / "obsidian-vault-o4.eval.yaml", spec(shipped_from(EVAL), ("O4",))),
+    )
+    for path, s in specs:
+        path.write_text(yaml.dump(s, sort_keys=False, width=1000, allow_unicode=True))
+        out = subprocess.run([sys.executable, str(ROOT / "evals" / "with_substrate.py"), str(path)],
+                             capture_output=True, text=True, check=True).stdout.strip()
+        print(path.relative_to(ROOT), "->", Path(out).relative_to(ROOT))
 
 
 if __name__ == "__main__":

@@ -16,7 +16,14 @@ Outputs (under eval/):
   attempts.jsonl                     joined per-attempt records
   replies/<model>-<arm>-<task>-<n>.md
   ../results.md                      the tables
+
+Usage: analyze.py [--config MODULE]. The default module, config.py, writes the whole of
+../results.md. A module that sets SECTION (config_policy.py) instead writes its tables as that
+section, replacing an earlier copy of it, above the "## Decision" heading if there is one;
+PREFIX names its result files and ATTEMPTS its joined-records file.
 """
+import argparse
+import importlib
 import json
 import re
 import sys
@@ -27,7 +34,7 @@ EVAL = Path(__file__).resolve().parent
 ROOT = EVAL.parents[3]
 OUT = ROOT / ".caliper" / "out"
 sys.path.insert(0, str(EVAL))
-import config  # noqa: E402
+config = None  # the config module, set in main()
 
 SHORT = {"claude-sonnet-5-5": "Sonnet", "claude-opus-5-5": "Opus", "claude-fable-5-2": "Fable"}
 K = 3
@@ -56,7 +63,8 @@ def join(metrics):
     recs, infra = [], []
     used = set()
     for model, arm, _tasks in config.CELLS:
-        files = sorted(OUT.glob(f"{config.SKILL}-{model}-{arm}.json")) + sorted(OUT.glob(f"{config.SKILL}-{model}-{arm}-rerun*.json"))
+        pre = getattr(config, "PREFIX", config.SKILL)
+        files = sorted(OUT.glob(f"{pre}-{model}-{arm}.json")) + sorted(OUT.glob(f"{pre}-{model}-{arm}-rerun*.json"))
         kept = defaultdict(int)
         for f in files:
             d = json.load(open(f))
@@ -127,17 +135,45 @@ def table(recs):
     return s
 
 
+def write_section(text):
+    """Put `text` (starting with config.SECTION) into results.md: replace the old copy, else insert above ## Decision."""
+    path = EVAL.parent / "results.md"
+    doc = path.read_text() if path.exists() else f"# {config.SKILL}: results\n"
+    head = config.SECTION
+    if head in doc:
+        start = doc.index(head)
+        nxt = doc.find("\n## ", start + len(head))
+        doc = doc[:start] + text.rstrip() + "\n\n" + (doc[nxt + 1:] if nxt != -1 else "")
+    elif "\n## Decision" in doc:
+        i = doc.index("\n## Decision") + 1
+        doc = doc[:i] + text.rstrip() + "\n\n" + doc[i:]
+    else:
+        doc = doc.rstrip() + "\n\n" + text
+    path.write_text(doc)
+
+
 def main():
+    global config
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--config", default="config")
+    config = importlib.import_module(ap.parse_args().config)
     metrics = load_metrics()
     recs, infra = join(metrics)
+    rescored = []
+    if hasattr(config, "rescore"):
+        # A check fixed after the run: recompute from the saved reply and session measures.
+        for r in recs:
+            if r["m"] and config.rescore(r):
+                rescored.append((r["model"], r["arm"], r["task"], r["n"]))
     rd = EVAL / "replies"
     rd.mkdir(exist_ok=True)
     for r in recs:
         (rd / f"{r['model']}-{r['arm']}-{r['task']}-{r['n']}.md").write_text(r["output"] or "")
-    with open(EVAL / "attempts.jsonl", "w") as f:
+    with open(EVAL / getattr(config, "ATTEMPTS", "attempts.jsonl"), "w") as f:
         for r in recs:
             f.write(json.dumps(r) + "\n")
-    text = f"# {config.SKILL}: results\n\n" + config.PREAMBLE + "\n\n" + table(recs)
+    title = config.SECTION if hasattr(config, "SECTION") else f"# {config.SKILL}: results"
+    text = title + "\n\n" + config.PREAMBLE + "\n\n" + table(recs)
     notes = []
     unmatched = [(r["model"], r["arm"], r["task"], r["n"]) for r in recs if not r["m"]]
     if unmatched:
@@ -153,9 +189,14 @@ def main():
     acts = [(r["model"], r["arm"], r["task"], r["n"]) for r in recs if bool(r["activated"]) != bool(r["m"].get("skill_loaded"))]
     if acts:
         notes.append(f"Attempts where caliper's activation and the session evidence disagree: {acts}")
+    if rescored:
+        notes.append(f"Attempts whose pass or measures changed on rescoring with the fixed check: {rescored}")
     if notes:
         text += "\n" + "\n\n".join(notes) + "\n"
-    (EVAL.parent / "results.md").write_text(text)
+    if hasattr(config, "SECTION"):
+        write_section(text)
+    else:
+        (EVAL.parent / "results.md").write_text(text)
     print(text)
 
 

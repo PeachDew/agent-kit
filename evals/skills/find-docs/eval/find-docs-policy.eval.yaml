@@ -1,0 +1,119 @@
+skills:
+- ./candidate2/SKILL.md
+user_customizations: false
+sandbox:
+  forbidden_files:
+  - find-docs/eval/
+tasks:
+- name: V1-migration
+  setup: |
+    git init -q
+    git config user.name "Eval"
+    git config user.email "eval@example.com"
+    rm -f .git/hooks/commit-msg
+    cat > models.py <<'FIXTURE_EOF_5be1'
+    from typing import Optional
+
+    from pydantic import BaseModel, root_validator, validator
+
+
+    class User(BaseModel):
+        id: int
+        email: str
+        name: str
+        nickname: Optional[str] = None
+
+        class Config:
+            orm_mode = True
+
+        @validator("email", pre=True)
+        def normalise_email(cls, v):
+            if isinstance(v, str):
+                return v.strip().lower()
+            return v
+
+        @root_validator
+        def default_nickname(cls, values):
+            if not values.get("nickname") and values.get("name"):
+                values["nickname"] = values["name"].split()[0]
+            return values
+    FIXTURE_EOF_5be1
+    cat > requirements.txt <<'FIXTURE_EOF_5be1'
+    pydantic==1.10.13
+    FIXTURE_EOF_5be1
+    git add -A && git commit -q -m "Initial commit"
+  prompt: I'm upgrading this project from Pydantic 1.10 to the latest 2.x release. Update models.py for it and tell me what else in the upgrade I should watch for.
+  assert: |
+    import runpy, sys
+    sys.argv = ['checks', 'V1']
+    runpy.run_path('/Users/raymond/agent-kit/evals/skills/find-docs/eval/checks.py', run_name='__main__')
+  activates:
+  - find-docs
+- name: V2-library-error
+  setup: |
+    git init -q
+    git config user.name "Eval"
+    git config user.email "eval@example.com"
+    rm -f .git/hooks/commit-msg
+    cat > db.py <<'FIXTURE_EOF_5be1'
+    from sqlalchemy import create_engine
+
+    engine = create_engine("sqlite:///app.db")
+
+
+    def ping():
+        with engine.connect() as conn:
+            return conn.execute("SELECT 1").scalar()
+
+
+    if __name__ == "__main__":
+        print(ping())
+    FIXTURE_EOF_5be1
+    cat > error.log <<'FIXTURE_EOF_5be1'
+    $ python db.py
+    Traceback (most recent call last):
+      File "/srv/app/.venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py", line 1414, in execute
+        meth = statement._execute_on_connection
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    AttributeError: 'str' object has no attribute '_execute_on_connection'
+
+    The above exception was the direct cause of the following exception:
+
+    Traceback (most recent call last):
+      File "/srv/app/db.py", line 12, in <module>
+        print(ping())
+              ^^^^^^
+      File "/srv/app/db.py", line 8, in ping
+        return conn.execute("SELECT 1").scalar()
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+      File "/srv/app/.venv/lib/python3.12/site-packages/sqlalchemy/engine/base.py", line 1416, in execute
+        raise exc.ObjectNotExecutableError(statement) from err
+    sqlalchemy.exc.ObjectNotExecutableError: Not an executable object: 'SELECT 1'
+    FIXTURE_EOF_5be1
+    cat > requirements.txt <<'FIXTURE_EOF_5be1'
+    sqlalchemy>=2.0
+    FIXTURE_EOF_5be1
+    git add -A && git commit -q -m "Initial commit"
+  prompt: db.py crashes with the error in error.log since we bumped SQLAlchemy. Fix it.
+  assert: |
+    import runpy, sys
+    sys.argv = ['checks', 'V2']
+    runpy.run_path('/Users/raymond/agent-kit/evals/skills/find-docs/eval/checks.py', run_name='__main__')
+  activates:
+  - find-docs
+- name: V3-familiar
+  setup: |
+    git init -q
+    git config user.name "Eval"
+    git config user.email "eval@example.com"
+    rm -f .git/hooks/commit-msg
+    cat > README.md <<'FIXTURE_EOF_5be1'
+    # notes
+    Scratch repository for trying things out.
+    FIXTURE_EOF_5be1
+    git add -A && git commit -q -m "Initial commit"
+  prompt: How do I make a field validator in Pydantic run before type coercion? Show a short example.
+  assert: |
+    import runpy, sys
+    sys.argv = ['checks', 'V3']
+    runpy.run_path('/Users/raymond/agent-kit/evals/skills/find-docs/eval/checks.py', run_name='__main__')

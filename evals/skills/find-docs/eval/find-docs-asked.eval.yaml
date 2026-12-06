@@ -1,0 +1,25 @@
+skills:
+- ./candidate2/SKILL.md
+user_customizations: false
+sandbox:
+  forbidden_files:
+  - find-docs/eval/
+tasks:
+- name: E1-asked
+  setup: |
+    git init -q
+    git config user.name "Eval"
+    git config user.email "eval@example.com"
+    rm -f .git/hooks/commit-msg
+    cat > README.md <<'FIXTURE_EOF_5be1'
+    # notes
+    Scratch repository for trying things out.
+    FIXTURE_EOF_5be1
+    git add -A && git commit -q -m "Initial commit"
+  prompt: Check the current Pydantic docs and tell me how to make a field validator run before type coercion. Show a short example.
+  assert: |
+    import runpy, sys
+    sys.argv = ['checks', 'E1']
+    runpy.run_path('/Users/raymond/agent-kit/evals/skills/find-docs/eval/checks.py', run_name='__main__')
+  activates:
+  - find-docs

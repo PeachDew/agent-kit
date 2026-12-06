@@ -1,5 +1,5 @@
 skills:
-- ../../../skills/find-docs/SKILL.md
+- eval/candidate/SKILL.md
 user_customizations: false
 sandbox:
   forbidden_files:

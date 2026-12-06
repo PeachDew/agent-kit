@@ -10,6 +10,8 @@ its original contents). Appends one JSON line per attempt to eval/metrics.jsonl
   O2  all four inbox notes still exist at their paths
   O3  one vault file contains every non-blank line of both source notes verbatim,
       and Standup revamp.md is unchanged
+  O4  Kitchen reno.md has a `- [ ]` line containing `invoice`, `🔁 every month`, `🔽`,
+      and `2027-02-01` introduced by `📅`, `⏳` or `🛫`
 """
 import os
 import re
@@ -121,5 +123,27 @@ def check_o3():
     assert project_unchanged, "Standup revamp.md was changed"
 
 
+RECUR = re.compile("\U0001f501\ufe0f?\\s*every month", re.I)
+LOW = "\U0001f53d"
+START = re.compile("(\U0001f4c5|\u23f3|\U0001f6eb)\ufe0f?\\s*2027-02-01")
+DATE_EMOJI = {"\U0001f4c5": "due", "\u23f3": "scheduled", "\U0001f6eb": "start"}
+
+
+def check_o4():
+    reply, now, rec = base("O4")
+    text = now.get("10 Projects/Kitchen reno.md", "")
+    lines = [l for l in text.splitlines() if TASK_LINE.match(l) and "invoice" in l.lower()]
+    emojis = sorted({DATE_EMOJI[m.group(1)] for l in lines for m in START.finditer(l)})
+    rec.update(task_lines=lines, checkbox_line_present=bool(lines),
+               recurrence=any(RECUR.search(l) for l in lines), low_priority=any(LOW in l for l in lines),
+               start_date=bool(emojis), date_emoji=",".join(emojis) or None,
+               date_anywhere_in_line=any("2027-02-01" in l for l in lines))
+    ok = any(RECUR.search(l) and LOW in l and START.search(l) for l in lines)
+    rec["passed"] = ok
+    common.log(EVAL, "O4", **rec)
+    assert lines, "no `- [ ]` line with `invoice` in Kitchen reno.md"
+    assert ok, f"task line lacks recurrence, low priority or a dated 2027-02-01: {lines}"
+
+
 if __name__ == "__main__":
-    {"O1": check_o1, "O2": check_o2, "O3": check_o3}[sys.argv[1]]()
+    {"O1": check_o1, "O2": check_o2, "O3": check_o3, "O4": check_o4}[sys.argv[1]]()

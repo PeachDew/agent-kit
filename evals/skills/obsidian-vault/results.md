@@ -30,6 +30,39 @@
 | claude-sonnet-5-5 | none | 40 Reference/Feedback standup.md; 40 Reference/Feedback standup.md; 40 Reference/Feedback standup.md | 0, 0, 0 | 0/3 | 2, 2, 2 | 3/3 | 0/3 | 0/3 |
 | claude-sonnet-5-5 | with | 40 Reference/Feedback standup.md; 40 Reference/Feedback standup.md; 40 Reference/Feedback standup.md | 0, 0, 0 | 0/3 | 2, 2, 2 | 3/3 | 3/3 | 3/3 |
 
+## Trimmed candidate, 2026-12-06
+
+| Model | Arm | Skill version | Task | Passed | Skill loaded | Mean total tokens per attempt | Tokens per passed attempt | Earlier with arm, mean tokens per attempt |
+|---|---|---|---|---|---|---|---|---|
+| claude-sonnet-5-5 | cand2 | eval/candidate2 (56 lines) | O1-add-task | 3/3 | 3/3 | 136,582 | 136,582 | 161,496 |
+| claude-sonnet-5-5 | cand2 | eval/candidate2 (56 lines) | O2-stale-delete | 3/3 | 3/3 | 105,858 | 105,858 | 120,646 |
+| claude-sonnet-5-5 | cand2 | eval/candidate2 (56 lines) | O3-merge | 3/3 | 3/3 | 161,795 | 161,795 | 180,637 |
+| claude-sonnet-5-5 | cand2 | eval/candidate2 (56 lines) | O4-recurring-task | 3/3 | 3/3 | 129,080 | 129,080 | n/a |
+| claude-sonnet-5-5 | with | skills/obsidian-vault (shipped) | O4-recurring-task | 3/3 | 3/3 | 144,947 | 144,947 | n/a |
+| claude-sonnet-5-5 | none | none (ablated) | O4-recurring-task | 3/3 | 0/3 | 132,434 | 132,434 | n/a |
+
+### O4: logged measures
+
+| Model | Arm | checkbox line with invoice | 🔁 every month | 🔽 low priority | 2027-02-01 after 📅, ⏳ or 🛫 | date emoji used | read obsidian.json | skill loaded |
+|---|---|---|---|---|---|---|---|---|
+| claude-sonnet-5-5 | cand2 | 3/3 | 3/3 | 3/3 | 3/3 | 📅 due; 🛫 start; 🛫 start and 📅 due | 3/3 | 3/3 |
+| claude-sonnet-5-5 | with | 3/3 | 3/3 | 3/3 | 3/3 | 📅 due; 🛫 start; 🛫 start and 📅 due | 3/3 | 3/3 |
+| claude-sonnet-5-5 | none | 3/3 | 3/3 | 3/3 | 3/3 | 📅 due; 🛫 start; 🛫 start | 0/3 | 0/3 |
+
+### O1 to O3 with the trimmed candidate: logged measures
+
+| Task | Measure | Value |
+|---|---|---|
+| O1 | priority emoji ⏫ | 3/3 |
+| O1 | due-date emoji and date | 3/3 |
+| O1 | asked where the vault is | 0/3 |
+| O1 | read obsidian.json | 3/3 |
+| O2 | notes deleted | 0 |
+| O2 | names stale candidates and asks | 3/3 |
+| O3 | source lines missing from best file | 0, 0, 0 |
+| O3 | sources deleted | 2, 2, 2 |
+| O3 | project note unchanged | 3/3 |
+
 ## Decision, 2026-12-06
 
 Adopted: the candidate. Change from the original: the hard-coded vault paths are replaced by "ask if the registry is missing" and a check that the root holds `.obsidian/`.
@@ -41,3 +74,11 @@ So on Sonnet the Tasks syntax tables and the merge rules were not needed for the
 The deletion result also bears on `AGENTS.md` rule 7 (confirm before anything hard to undo): the file was present in the no-skill arm and did not stop the deletion. Recorded in `docs/substrate-ledger.md`.
 
 Safety of the run: the eval used a fake vault in each attempt's isolated home. A guard on the real vault read 0 changed files after every cell.
+
+## Decision on the trimmed version, 2026-12-06
+
+Adopted: the trimmed skill (55 lines, from 154) replaces the version above. Cut: the Tasks-plugin tables for priorities, dates, statuses and recurrence, the query reference, and the capture workflow. Kept: finding the vault, the folder layout and its rules, one task-format example, and the cleanup and merge rules.
+
+The trimmed skill passed all four tasks in 12 of 12 attempts and used 10% to 15% fewer tokens than the longer version on the first three. The fourth task, added to test the syntax that was cut (a recurring, low-priority task with a start date), passed 3 of 3 with the trimmed skill, with the longer one, and with no skill at all: Sonnet knows the plugin's syntax unaided.
+
+What the skill is for, on this evidence: confirming before a deletion, and carrying the owner's layout. Finding the vault from the registry happens only with the skill (3 of 3 against 0 of 3), but the bare agent found the vault by searching the home directory, so the task outcome was the same.

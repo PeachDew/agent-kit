@@ -89,4 +89,5 @@ O3 = {
     ),
 }
 
-NOTES = {"O1": O1, "O2": O2, "O3": O3}
+# O4 (recurring task) runs on the same vault as O1.
+NOTES = {"O1": O1, "O2": O2, "O3": O3, "O4": O1}

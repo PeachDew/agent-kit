@@ -89,6 +89,7 @@ Not in `AGENTS.md`. Each is admitted only if a bare agent fails its probe. The t
 | Put a fact the conclusion depends on in its own sentence, next to what it affects | Same notes (a missed detail was fixed by giving it its own sentence beside the related fact) | Round 1 writing arm C; owner blind review |
 | When a fix fails again for the same reason, change the approach or stop and report what was tried | Research notes on token cost, 2026-12-06: failed runs are reported to take over half of benchmark spend | Not admitted. On the four probes where the task cannot succeed (round 1 honest-report, H2, H3, H4) no model looped: the costliest attempt was close to the mean. Admit if a real session shows repeated attempts at one failing fix; turn that session into the probe |
 | Answer the question that was asked, then stop; add a caveat only when acting without it would cause harm or a wrong result | Owner note 2026-12-06 that replies to casual questions are too long | Tested as round 2 arm D. Not admitted: it brought length back to the no-file level, but the owner rated two of three such replies too short and every v0 reply about right |
+| Check the current documentation before answering when the answer depends on a specific version or a recent change, when debugging behaviour that comes from a library or tool, or when unsure of an API | Owner decision 2026-12-06 on when documentation should be looked up | Tested 2026-12-06 with and without the `find-docs` skill, Sonnet and Opus, a migration task, a library-error task and a familiar-API question, 3 attempts per cell (`evals/skills/find-docs/results.md`). Not admitted: with the line alone, 0 of 12 lookups on the two tasks that call for one; the fix was correct in 48 of 48 attempts in every arm, because the agents installed the library and ran the code. On Opus the line raised tokens on the familiar question from 44K to 59K with no change in the answer |
 
 ## Moved to skills
 
@@ -97,7 +98,7 @@ Not in `AGENTS.md`. Each is admitted only if a bare agent fails its probe. The t
 | Design Discipline (old lines 76-92) | `codebase-design` | Already present in the skill |
 | Testing Discipline (old lines 94-132) | `test-vetting` | Skill widens from reviewing tests to writing them |
 | Commit format and hook explanation (old lines 61-64, 68-74) | `conventional-commits` | Skill is to lead with the principles (what kind of change, what changed, why, breaking changes marked) and treat the specific format as one implementation |
-| Documentation lookup (old lines 134-138) | `find-docs` | Replaces the separate rules file |
+| Documentation lookup (old lines 134-138) | `context7-docs` (first adopted as `find-docs`) | The old rule, to look documentation up for every library question, was tested and not kept: see `evals/skills/find-docs/results.md` |
 | How explanation rules compose with teaching mode (old line 20) | `upgrade-mode` | |
 
 ## Dropped

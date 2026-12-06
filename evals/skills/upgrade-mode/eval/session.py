@@ -72,16 +72,21 @@ def tool_calls(workdir="."):
     """
     _, every = session_files(workdir)
     calls = []
-    for path in sorted(every):
+    seen = set()  # a subagent's tool calls can be echoed in the parent session's progress entries
+    # Subagent transcripts first: they hold the real tool results for calls the parent may echo.
+    for path in sorted(every, key=lambda p: ("subagents" not in p, p)):
         by_id = {}
         for e in _entries(path):
             for b in _blocks(e):
                 if b.get("type") == "tool_use":
+                    if b.get("id") and b["id"] in seen:
+                        continue
+                    seen.add(b.get("id"))
                     c = dict(name=b.get("name"), input=b.get("input") or {}, result=None, is_error=False,
                              sidechain=bool(e.get("isSidechain")) or "subagents" in path)
                     calls.append(c)
                     by_id[b.get("id")] = c
-                elif b.get("type") == "tool_result" and b.get("tool_use_id") in by_id:
+                elif b.get("type") == "tool_result" and b.get("tool_use_id") in by_id and by_id[b["tool_use_id"]]["result"] is None:
                     c = by_id[b["tool_use_id"]]
                     c["result"] = _result_text(b)
                     c["is_error"] = bool(b.get("is_error"))
