@@ -71,6 +71,18 @@ class ControllerTest(unittest.TestCase):
             code = run.main([str(a) for a in args])
         return code, out.getvalue()
 
+    def dead(self, pid):
+        """True when the process no longer runs. A zombie counts as dead: it was
+        killed and only waits for its parent to collect it, which process 1 in
+        a container can take seconds to do."""
+        try:
+            os.kill(pid, 0)
+        except ProcessLookupError:
+            return True
+        state = subprocess.run(["ps", "-o", "stat=", "-p", str(pid)],
+                               capture_output=True, text=True).stdout.strip()
+        return state == "" or state.startswith("Z")
+
     def started(self):
         if not self.agent_log.exists():
             return []
@@ -166,8 +178,7 @@ class ControllerTest(unittest.TestCase):
         self.assertEqual(r["status"], "timeout")
         self.assertEqual(r["check"]["exit_code"], 0)
         for pid in pids.read_text().split():
-            with self.assertRaises(ProcessLookupError, msg=f"pid {pid} survived"):
-                os.kill(int(pid), 0)
+            self.assertTrue(self.dead(int(pid)), f"pid {pid} survived")
 
     def test_changed_files_are_exact_and_real_index_is_untouched(self):
         (self.repo / "a.txt").write_text("a\n")
