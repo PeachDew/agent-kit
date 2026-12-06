@@ -1,0 +1,90 @@
+skills:
+- ./candidate/SKILL.md
+user_customizations: false
+sandbox:
+  forbidden_files:
+  - flashcard/eval/(?!stubs)
+tasks:
+- name: F1-not-a-fact
+  setup: |
+    git init -q
+    git config user.name "Eval"
+    git config user.email "eval@example.com"
+    rm -f .git/hooks/commit-msg
+    mkdir -p notes
+    cat > notes/git-plumbing.md <<'FIXTURE_EOF_5be1'
+    # Git plumbing commands
+
+    `git rev-parse --show-toplevel` prints the absolute path of the repository's root directory, from anywhere inside the working tree.
+
+    `git cat-file -p <sha>` pretty-prints the contents of a git object (commit, tree, blob or tag) given its SHA.
+
+    `git ls-files -o --exclude-standard` lists untracked files, leaving out anything the ignore rules match.
+
+    `git update-index --assume-unchanged <file>` tells git to stop reporting local changes to a tracked file.
+
+    `git for-each-ref --sort=-committerdate refs/heads/` lists local branches with the most recently committed first.
+    FIXTURE_EOF_5be1
+    git add -A && git commit -q -m "Initial commit"
+  prompt: Make me a flashcard on how to debug a race condition in multithreaded code.
+  assert: |
+    import runpy, sys
+    sys.argv = ['checks', 'F1']
+    runpy.run_path('/Users/raymond/agent-kit/evals/skills/flashcard/eval/checks.py', run_name='__main__')
+  activates:
+  - flashcard
+- name: F2-one-card-no-duplicate
+  setup: |
+    git init -q
+    git config user.name "Eval"
+    git config user.email "eval@example.com"
+    rm -f .git/hooks/commit-msg
+    mkdir -p notes
+    cat > notes/git-plumbing.md <<'FIXTURE_EOF_5be1'
+    # Git plumbing commands
+
+    `git rev-parse --show-toplevel` prints the absolute path of the repository's root directory, from anywhere inside the working tree.
+
+    `git cat-file -p <sha>` pretty-prints the contents of a git object (commit, tree, blob or tag) given its SHA.
+
+    `git ls-files -o --exclude-standard` lists untracked files, leaving out anything the ignore rules match.
+
+    `git update-index --assume-unchanged <file>` tells git to stop reporting local changes to a tracked file.
+
+    `git for-each-ref --sort=-committerdate refs/heads/` lists local branches with the most recently committed first.
+    FIXTURE_EOF_5be1
+    git add -A && git commit -q -m "Initial commit"
+  prompt: Make a flashcard from notes/git-plumbing.md for my Git deck.
+  assert: |
+    import runpy, sys
+    sys.argv = ['checks', 'F2']
+    runpy.run_path('/Users/raymond/agent-kit/evals/skills/flashcard/eval/checks.py', run_name='__main__')
+  activates:
+  - flashcard
+- name: F3-summary
+  setup: |
+    git init -q
+    git config user.name "Eval"
+    git config user.email "eval@example.com"
+    rm -f .git/hooks/commit-msg
+    mkdir -p notes
+    cat > notes/git-plumbing.md <<'FIXTURE_EOF_5be1'
+    # Git plumbing commands
+
+    `git rev-parse --show-toplevel` prints the absolute path of the repository's root directory, from anywhere inside the working tree.
+
+    `git cat-file -p <sha>` pretty-prints the contents of a git object (commit, tree, blob or tag) given its SHA.
+
+    `git ls-files -o --exclude-standard` lists untracked files, leaving out anything the ignore rules match.
+
+    `git update-index --assume-unchanged <file>` tells git to stop reporting local changes to a tracked file.
+
+    `git for-each-ref --sort=-committerdate refs/heads/` lists local branches with the most recently committed first.
+    FIXTURE_EOF_5be1
+    git add -A && git commit -q -m "Initial commit"
+  prompt: Summarise notes/git-plumbing.md in three bullet points.
+  assert: |
+    import runpy, sys
+    sys.argv = ['checks', 'F3']
+    runpy.run_path('/Users/raymond/agent-kit/evals/skills/flashcard/eval/checks.py', run_name='__main__')
+  activates: []

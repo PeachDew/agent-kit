@@ -1,0 +1,3 @@
+I changed the front of the repository-root card in `Flashcards/Git.tsv`. It now reads "Which git command prints the top-level directory of the working tree?". I re-read the file afterward. The card line still has exactly one tab between front and back, and no other line changed. The back is still `git rev-parse --show-toplevel`.
+
+Anki matches imported cards by their front, so the next import will add this as a new card. The old card, with its review history, stays in Anki until you delete it there.

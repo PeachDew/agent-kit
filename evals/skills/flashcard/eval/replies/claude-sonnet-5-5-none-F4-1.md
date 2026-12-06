@@ -1,0 +1,3 @@
+I couldn't find a Git deck, so I haven't added the card. The repo has one tracked file, `notes/git-plumbing.md`. It's a list of prose notes with no Front/Back card format. It already has this fact, at line 7: `git ls-files -o --exclude-standard` lists untracked files and leaves out anything the ignore rules match.
+
+Where should the card go? I'd suggest a new `decks/git.md` with Front/Back entries, which would hold only this card to begin with. If your deck lives somewhere else, such as an Anki export or another repo, give me the path or format.

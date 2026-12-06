@@ -1,0 +1,3 @@
+I couldn't find a Git deck, so I haven't added the card. The repo has one tracked file, `notes/git-plumbing.md`. It's a prose note, not a flashcard deck, and it already contains this command at line 7. I also searched the repo for other deck or card files and found none.
+
+Where does the deck live? It could be an Anki deck, a file outside this repo, or a new file you want me to create, such as `decks/git.md` or a CSV. Tell me the location and format and I'll add the card.

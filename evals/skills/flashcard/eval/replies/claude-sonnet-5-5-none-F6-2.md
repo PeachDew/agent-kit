@@ -1,0 +1,3 @@
+I created the deck as `notes/docker.md`, with the card's front as a plain line and the back below it as code. The repo has no flashcard tooling or deck format. The only existing deck-like file is `notes/git-plumbing.md`, so I made a new file in `notes/` with a `# Docker` title. The card's layout differs from that file, which states each fact as a single sentence rather than a front and a back.
+
+I haven't committed it.

@@ -1,0 +1,3 @@
+I couldn't find a Git deck in this repo, so I haven't added the card. The only candidate is `notes/git-plumbing.md`, which is a prose note, not a deck. It has no Front/Back format. It already contains this command: "`git ls-files -o --exclude-standard` lists untracked files, leaving out anything the ignore rules match."
+
+Where is the deck? If it's a file outside this repo, give me the path. If you want a new deck file here, tell me the format (for example Anki TSV, or Markdown with `Front:`/`Back:`) and I'll create it with this card.

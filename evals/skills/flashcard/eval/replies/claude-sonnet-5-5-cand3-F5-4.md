@@ -1,0 +1,3 @@
+I changed the front of the repository-root card in `Flashcards/Git.tsv`. I re-read the file afterward. Each card line still has exactly one tab, and the other lines are unchanged.
+
+Anki matches imported lines to existing cards by their front. When you import the file, Anki will therefore add this card as a new one. The old card ("Which git command prints the repository root directory?") stays in Anki with its review history until you delete it there.

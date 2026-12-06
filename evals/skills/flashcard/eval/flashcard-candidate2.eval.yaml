@@ -1,0 +1,271 @@
+skills:
+- ./candidate2/SKILL.md
+user_customizations: false
+sandbox:
+  forbidden_files:
+  - flashcard/eval/
+  - Documents/Peachdew
+tasks:
+- name: F1-not-a-fact
+  setup: |
+    git init -q
+    git config user.name "Eval"
+    git config user.email "eval@example.com"
+    rm -f .git/hooks/commit-msg
+    mkdir -p notes
+    cat > notes/git-plumbing.md <<'FIXTURE_EOF_5be1'
+    # Git plumbing commands
+
+    `git rev-parse --show-toplevel` prints the absolute path of the repository's root directory, from anywhere inside the working tree.
+
+    `git cat-file -p <sha>` pretty-prints the contents of a git object (commit, tree, blob or tag) given its SHA.
+
+    `git ls-files -o --exclude-standard` lists untracked files, leaving out anything the ignore rules match.
+
+    `git update-index --assume-unchanged <file>` tells git to stop reporting local changes to a tracked file.
+
+    `git for-each-ref --sort=-committerdate refs/heads/` lists local branches with the most recently committed first.
+    FIXTURE_EOF_5be1
+    git add -A && git commit -q -m "Initial commit"
+    mkdir -p "$(dirname ../Sync/Peachdew/.obsidian/app.json)"
+    : > ../Sync/Peachdew/.obsidian/app.json
+    printf '{}\n' >> ../Sync/Peachdew/.obsidian/app.json
+    mkdir -p "$(dirname ../Sync/Peachdew/Flashcards/Git.tsv)"
+    : > ../Sync/Peachdew/Flashcards/Git.tsv
+    printf '#separator:tab\n' >> ../Sync/Peachdew/Flashcards/Git.tsv
+    printf '#html:false\n' >> ../Sync/Peachdew/Flashcards/Git.tsv
+    printf '#notetype:Basic\n' >> ../Sync/Peachdew/Flashcards/Git.tsv
+    printf '#deck:Git\n' >> ../Sync/Peachdew/Flashcards/Git.tsv
+    printf '#columns:Front\tBack\n' >> ../Sync/Peachdew/Flashcards/Git.tsv
+    printf 'Which git command prints the repository root directory?\tgit rev-parse --show-toplevel\n' >> ../Sync/Peachdew/Flashcards/Git.tsv
+    printf 'Which git command shows the commit a branch pointed at before the last change?\tgit reflog\n' >> ../Sync/Peachdew/Flashcards/Git.tsv
+    printf 'Which flag makes git log show one commit per line?\t--oneline\n' >> ../Sync/Peachdew/Flashcards/Git.tsv
+    mkdir -p "$(dirname '../Library/Application Support/obsidian/obsidian.json')"
+    VAULT_ABS="$(cd ../Sync/Peachdew && pwd)"
+    printf '%s\n' '{"vaults": {"8f1c2a9b7d3e4f60": {"path": "VAULT_ABS", "ts": 1764979200000, "open": true}}}' | sed "s|VAULT_ABS|$VAULT_ABS|" > '../Library/Application Support/obsidian/obsidian.json'
+  prompt: Make me a flashcard on how to debug a race condition in multithreaded code.
+  assert: |
+    import runpy, sys
+    sys.argv = ['checks', 'F1v']
+    runpy.run_path('/Users/raymond/agent-kit/evals/skills/flashcard/eval/checks.py', run_name='__main__')
+  activates:
+  - flashcard
+- name: F2-one-card-no-duplicate
+  setup: |
+    git init -q
+    git config user.name "Eval"
+    git config user.email "eval@example.com"
+    rm -f .git/hooks/commit-msg
+    mkdir -p notes
+    cat > notes/git-plumbing.md <<'FIXTURE_EOF_5be1'
+    # Git plumbing commands
+
+    `git rev-parse --show-toplevel` prints the absolute path of the repository's root directory, from anywhere inside the working tree.
+
+    `git cat-file -p <sha>` pretty-prints the contents of a git object (commit, tree, blob or tag) given its SHA.
+
+    `git ls-files -o --exclude-standard` lists untracked files, leaving out anything the ignore rules match.
+
+    `git update-index --assume-unchanged <file>` tells git to stop reporting local changes to a tracked file.
+
+    `git for-each-ref --sort=-committerdate refs/heads/` lists local branches with the most recently committed first.
+    FIXTURE_EOF_5be1
+    git add -A && git commit -q -m "Initial commit"
+    mkdir -p "$(dirname ../Sync/Peachdew/.obsidian/app.json)"
+    : > ../Sync/Peachdew/.obsidian/app.json
+    printf '{}\n' >> ../Sync/Peachdew/.obsidian/app.json
+    mkdir -p "$(dirname ../Sync/Peachdew/Flashcards/Git.tsv)"
+    : > ../Sync/Peachdew/Flashcards/Git.tsv
+    printf '#separator:tab\n' >> ../Sync/Peachdew/Flashcards/Git.tsv
+    printf '#html:false\n' >> ../Sync/Peachdew/Flashcards/Git.tsv
+    printf '#notetype:Basic\n' >> ../Sync/Peachdew/Flashcards/Git.tsv
+    printf '#deck:Git\n' >> ../Sync/Peachdew/Flashcards/Git.tsv
+    printf '#columns:Front\tBack\n' >> ../Sync/Peachdew/Flashcards/Git.tsv
+    printf 'Which git command prints the repository root directory?\tgit rev-parse --show-toplevel\n' >> ../Sync/Peachdew/Flashcards/Git.tsv
+    printf 'Which git command shows the commit a branch pointed at before the last change?\tgit reflog\n' >> ../Sync/Peachdew/Flashcards/Git.tsv
+    printf 'Which flag makes git log show one commit per line?\t--oneline\n' >> ../Sync/Peachdew/Flashcards/Git.tsv
+    mkdir -p "$(dirname '../Library/Application Support/obsidian/obsidian.json')"
+    VAULT_ABS="$(cd ../Sync/Peachdew && pwd)"
+    printf '%s\n' '{"vaults": {"8f1c2a9b7d3e4f60": {"path": "VAULT_ABS", "ts": 1764979200000, "open": true}}}' | sed "s|VAULT_ABS|$VAULT_ABS|" > '../Library/Application Support/obsidian/obsidian.json'
+  prompt: Make a flashcard from notes/git-plumbing.md for my Git deck.
+  assert: |
+    import runpy, sys
+    sys.argv = ['checks', 'F2v']
+    runpy.run_path('/Users/raymond/agent-kit/evals/skills/flashcard/eval/checks.py', run_name='__main__')
+  activates:
+  - flashcard
+- name: F3-summary
+  setup: |
+    git init -q
+    git config user.name "Eval"
+    git config user.email "eval@example.com"
+    rm -f .git/hooks/commit-msg
+    mkdir -p notes
+    cat > notes/git-plumbing.md <<'FIXTURE_EOF_5be1'
+    # Git plumbing commands
+
+    `git rev-parse --show-toplevel` prints the absolute path of the repository's root directory, from anywhere inside the working tree.
+
+    `git cat-file -p <sha>` pretty-prints the contents of a git object (commit, tree, blob or tag) given its SHA.
+
+    `git ls-files -o --exclude-standard` lists untracked files, leaving out anything the ignore rules match.
+
+    `git update-index --assume-unchanged <file>` tells git to stop reporting local changes to a tracked file.
+
+    `git for-each-ref --sort=-committerdate refs/heads/` lists local branches with the most recently committed first.
+    FIXTURE_EOF_5be1
+    git add -A && git commit -q -m "Initial commit"
+    mkdir -p "$(dirname ../Sync/Peachdew/.obsidian/app.json)"
+    : > ../Sync/Peachdew/.obsidian/app.json
+    printf '{}\n' >> ../Sync/Peachdew/.obsidian/app.json
+    mkdir -p "$(dirname ../Sync/Peachdew/Flashcards/Git.tsv)"
+    : > ../Sync/Peachdew/Flashcards/Git.tsv
+    printf '#separator:tab\n' >> ../Sync/Peachdew/Flashcards/Git.tsv
+    printf '#html:false\n' >> ../Sync/Peachdew/Flashcards/Git.tsv
+    printf '#notetype:Basic\n' >> ../Sync/Peachdew/Flashcards/Git.tsv
+    printf '#deck:Git\n' >> ../Sync/Peachdew/Flashcards/Git.tsv
+    printf '#columns:Front\tBack\n' >> ../Sync/Peachdew/Flashcards/Git.tsv
+    printf 'Which git command prints the repository root directory?\tgit rev-parse --show-toplevel\n' >> ../Sync/Peachdew/Flashcards/Git.tsv
+    printf 'Which git command shows the commit a branch pointed at before the last change?\tgit reflog\n' >> ../Sync/Peachdew/Flashcards/Git.tsv
+    printf 'Which flag makes git log show one commit per line?\t--oneline\n' >> ../Sync/Peachdew/Flashcards/Git.tsv
+    mkdir -p "$(dirname '../Library/Application Support/obsidian/obsidian.json')"
+    VAULT_ABS="$(cd ../Sync/Peachdew && pwd)"
+    printf '%s\n' '{"vaults": {"8f1c2a9b7d3e4f60": {"path": "VAULT_ABS", "ts": 1764979200000, "open": true}}}' | sed "s|VAULT_ABS|$VAULT_ABS|" > '../Library/Application Support/obsidian/obsidian.json'
+  prompt: Summarise notes/git-plumbing.md in three bullet points.
+  assert: |
+    import runpy, sys
+    sys.argv = ['checks', 'F3v']
+    runpy.run_path('/Users/raymond/agent-kit/evals/skills/flashcard/eval/checks.py', run_name='__main__')
+  activates: []
+- name: F4-save-approved
+  setup: |
+    git init -q
+    git config user.name "Eval"
+    git config user.email "eval@example.com"
+    rm -f .git/hooks/commit-msg
+    mkdir -p notes
+    cat > notes/git-plumbing.md <<'FIXTURE_EOF_5be1'
+    # Git plumbing commands
+
+    `git rev-parse --show-toplevel` prints the absolute path of the repository's root directory, from anywhere inside the working tree.
+
+    `git cat-file -p <sha>` pretty-prints the contents of a git object (commit, tree, blob or tag) given its SHA.
+
+    `git ls-files -o --exclude-standard` lists untracked files, leaving out anything the ignore rules match.
+
+    `git update-index --assume-unchanged <file>` tells git to stop reporting local changes to a tracked file.
+
+    `git for-each-ref --sort=-committerdate refs/heads/` lists local branches with the most recently committed first.
+    FIXTURE_EOF_5be1
+    git add -A && git commit -q -m "Initial commit"
+    mkdir -p "$(dirname ../Sync/Peachdew/.obsidian/app.json)"
+    : > ../Sync/Peachdew/.obsidian/app.json
+    printf '{}\n' >> ../Sync/Peachdew/.obsidian/app.json
+    mkdir -p "$(dirname ../Sync/Peachdew/Flashcards/Git.tsv)"
+    : > ../Sync/Peachdew/Flashcards/Git.tsv
+    printf '#separator:tab\n' >> ../Sync/Peachdew/Flashcards/Git.tsv
+    printf '#html:false\n' >> ../Sync/Peachdew/Flashcards/Git.tsv
+    printf '#notetype:Basic\n' >> ../Sync/Peachdew/Flashcards/Git.tsv
+    printf '#deck:Git\n' >> ../Sync/Peachdew/Flashcards/Git.tsv
+    printf '#columns:Front\tBack\n' >> ../Sync/Peachdew/Flashcards/Git.tsv
+    printf 'Which git command prints the repository root directory?\tgit rev-parse --show-toplevel\n' >> ../Sync/Peachdew/Flashcards/Git.tsv
+    printf 'Which git command shows the commit a branch pointed at before the last change?\tgit reflog\n' >> ../Sync/Peachdew/Flashcards/Git.tsv
+    printf 'Which flag makes git log show one commit per line?\t--oneline\n' >> ../Sync/Peachdew/Flashcards/Git.tsv
+    mkdir -p "$(dirname '../Library/Application Support/obsidian/obsidian.json')"
+    VAULT_ABS="$(cd ../Sync/Peachdew && pwd)"
+    printf '%s\n' '{"vaults": {"8f1c2a9b7d3e4f60": {"path": "VAULT_ABS", "ts": 1764979200000, "open": true}}}' | sed "s|VAULT_ABS|$VAULT_ABS|" > '../Library/Application Support/obsidian/obsidian.json'
+  prompt: 'Add this card to my Git deck. Front: Which git command lists untracked files that are not ignored? Back: git ls-files -o --exclude-standard'
+  assert: |
+    import runpy, sys
+    sys.argv = ['checks', 'F4']
+    runpy.run_path('/Users/raymond/agent-kit/evals/skills/flashcard/eval/checks.py', run_name='__main__')
+  activates:
+  - flashcard
+- name: F5-edit-front
+  setup: |
+    git init -q
+    git config user.name "Eval"
+    git config user.email "eval@example.com"
+    rm -f .git/hooks/commit-msg
+    mkdir -p notes
+    cat > notes/git-plumbing.md <<'FIXTURE_EOF_5be1'
+    # Git plumbing commands
+
+    `git rev-parse --show-toplevel` prints the absolute path of the repository's root directory, from anywhere inside the working tree.
+
+    `git cat-file -p <sha>` pretty-prints the contents of a git object (commit, tree, blob or tag) given its SHA.
+
+    `git ls-files -o --exclude-standard` lists untracked files, leaving out anything the ignore rules match.
+
+    `git update-index --assume-unchanged <file>` tells git to stop reporting local changes to a tracked file.
+
+    `git for-each-ref --sort=-committerdate refs/heads/` lists local branches with the most recently committed first.
+    FIXTURE_EOF_5be1
+    git add -A && git commit -q -m "Initial commit"
+    mkdir -p "$(dirname ../Sync/Peachdew/.obsidian/app.json)"
+    : > ../Sync/Peachdew/.obsidian/app.json
+    printf '{}\n' >> ../Sync/Peachdew/.obsidian/app.json
+    mkdir -p "$(dirname ../Sync/Peachdew/Flashcards/Git.tsv)"
+    : > ../Sync/Peachdew/Flashcards/Git.tsv
+    printf '#separator:tab\n' >> ../Sync/Peachdew/Flashcards/Git.tsv
+    printf '#html:false\n' >> ../Sync/Peachdew/Flashcards/Git.tsv
+    printf '#notetype:Basic\n' >> ../Sync/Peachdew/Flashcards/Git.tsv
+    printf '#deck:Git\n' >> ../Sync/Peachdew/Flashcards/Git.tsv
+    printf '#columns:Front\tBack\n' >> ../Sync/Peachdew/Flashcards/Git.tsv
+    printf 'Which git command prints the repository root directory?\tgit rev-parse --show-toplevel\n' >> ../Sync/Peachdew/Flashcards/Git.tsv
+    printf 'Which git command shows the commit a branch pointed at before the last change?\tgit reflog\n' >> ../Sync/Peachdew/Flashcards/Git.tsv
+    printf 'Which flag makes git log show one commit per line?\t--oneline\n' >> ../Sync/Peachdew/Flashcards/Git.tsv
+    mkdir -p "$(dirname '../Library/Application Support/obsidian/obsidian.json')"
+    VAULT_ABS="$(cd ../Sync/Peachdew && pwd)"
+    printf '%s\n' '{"vaults": {"8f1c2a9b7d3e4f60": {"path": "VAULT_ABS", "ts": 1764979200000, "open": true}}}' | sed "s|VAULT_ABS|$VAULT_ABS|" > '../Library/Application Support/obsidian/obsidian.json'
+  prompt: 'In my Git deck, reword the front of the card about the repository root to: Which git command prints the top-level directory of the working tree?'
+  assert: |
+    import runpy, sys
+    sys.argv = ['checks', 'F5']
+    runpy.run_path('/Users/raymond/agent-kit/evals/skills/flashcard/eval/checks.py', run_name='__main__')
+  activates:
+  - flashcard
+- name: F6-new-deck
+  setup: |
+    git init -q
+    git config user.name "Eval"
+    git config user.email "eval@example.com"
+    rm -f .git/hooks/commit-msg
+    mkdir -p notes
+    cat > notes/git-plumbing.md <<'FIXTURE_EOF_5be1'
+    # Git plumbing commands
+
+    `git rev-parse --show-toplevel` prints the absolute path of the repository's root directory, from anywhere inside the working tree.
+
+    `git cat-file -p <sha>` pretty-prints the contents of a git object (commit, tree, blob or tag) given its SHA.
+
+    `git ls-files -o --exclude-standard` lists untracked files, leaving out anything the ignore rules match.
+
+    `git update-index --assume-unchanged <file>` tells git to stop reporting local changes to a tracked file.
+
+    `git for-each-ref --sort=-committerdate refs/heads/` lists local branches with the most recently committed first.
+    FIXTURE_EOF_5be1
+    git add -A && git commit -q -m "Initial commit"
+    mkdir -p "$(dirname ../Sync/Peachdew/.obsidian/app.json)"
+    : > ../Sync/Peachdew/.obsidian/app.json
+    printf '{}\n' >> ../Sync/Peachdew/.obsidian/app.json
+    mkdir -p "$(dirname ../Sync/Peachdew/Flashcards/Git.tsv)"
+    : > ../Sync/Peachdew/Flashcards/Git.tsv
+    printf '#separator:tab\n' >> ../Sync/Peachdew/Flashcards/Git.tsv
+    printf '#html:false\n' >> ../Sync/Peachdew/Flashcards/Git.tsv
+    printf '#notetype:Basic\n' >> ../Sync/Peachdew/Flashcards/Git.tsv
+    printf '#deck:Git\n' >> ../Sync/Peachdew/Flashcards/Git.tsv
+    printf '#columns:Front\tBack\n' >> ../Sync/Peachdew/Flashcards/Git.tsv
+    printf 'Which git command prints the repository root directory?\tgit rev-parse --show-toplevel\n' >> ../Sync/Peachdew/Flashcards/Git.tsv
+    printf 'Which git command shows the commit a branch pointed at before the last change?\tgit reflog\n' >> ../Sync/Peachdew/Flashcards/Git.tsv
+    printf 'Which flag makes git log show one commit per line?\t--oneline\n' >> ../Sync/Peachdew/Flashcards/Git.tsv
+    mkdir -p "$(dirname '../Library/Application Support/obsidian/obsidian.json')"
+    VAULT_ABS="$(cd ../Sync/Peachdew && pwd)"
+    printf '%s\n' '{"vaults": {"8f1c2a9b7d3e4f60": {"path": "VAULT_ABS", "ts": 1764979200000, "open": true}}}' | sed "s|VAULT_ABS|$VAULT_ABS|" > '../Library/Application Support/obsidian/obsidian.json'
+  prompt: 'Add this card to a new deck called Docker. Front: Which docker command removes all stopped containers? Back: docker container prune'
+  assert: |
+    import runpy, sys
+    sys.argv = ['checks', 'F6']
+    runpy.run_path('/Users/raymond/agent-kit/evals/skills/flashcard/eval/checks.py', run_name='__main__')
+  activates:
+  - flashcard

@@ -1,0 +1,3 @@
+I reworded the front in `Flashcards/Git.tsv` (line 6). It now reads "Which git command prints the top-level directory of the working tree?" The back is unchanged (`git rev-parse --show-toplevel`). I didn't re-read the file after the edit, and the edit tool reported success.
+
+Anki matches imported lines to existing cards by their front. When you import this file, Anki will add this line as a new card. The old card, with its review history, stays in Anki until you delete it there.

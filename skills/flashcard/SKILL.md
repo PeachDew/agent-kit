@@ -1,111 +1,78 @@
 ---
 name: flashcard
-description: Creates one flashcard from material or a topic the user provides, by proposing a card and refining it with them. Load only when the user asks for a flashcard or an Anki card. Checks first whether the material is worth a card at all, then produces one concise front (prompt) and back (answer).
+description: Creates one flashcard from material or a topic the user provides, by proposing a card and refining it with them, and keeps the cards as plain-text files in the user's Obsidian vault for import into Anki. Load only when the user asks for a flashcard or an Anki card, or asks to add or change one. Checks first whether the material is worth a card at all.
 ---
 
-# Flashcard Builder
+# Flashcard builder
 
-Create **one** flashcard from materials the user provides. Collaborative: propose, refine, confirm.
+Build one flashcard at a time with the user: propose, refine, confirm, then save. Be direct and propose fast. If the material is thin, ask one focused question.
 
-## Anki Integration
+## Should this be a card?
 
-The CLI tool `anki-tool` wraps AnkiConnect (requires Anki running with the AnkiConnect add-on, code `2055492159`). If `anki-tool` is not installed or Anki is not running, say so, skip the deck steps, and still build the card.
+Flashcards transfer facts. They do not build skills. Most programming knowledge is skill (debugging, reading code, system design, pattern recognition), and practice builds it better than cards do.
 
-### Available Commands
+Card it only if all three are true:
 
-```bash
-# List all decks
-anki-tool list-decks
+1. **It is arbitrary.** No reasoning arrives at the answer: API signatures, CLI flags, key bindings, platform conventions, error codes.
+2. **Blanking on it breaks flow.** The cost is the context switch and finding your place again, not the lookup.
+3. **It will be needed repeatedly.** A one-time lookup gets looked up once.
 
-# Get cards in a deck (defaults to Classification)
-anki-tool get-cards
-anki-tool get-cards --deck RTT
+Do not card:
+
+- what a search returns in five seconds without breaking flow;
+- what repetition will teach anyway: common syntax, patterns written daily;
+- a concept or an explanation. Card the hook that unlocks the concept: "What problem does dependency injection solve that manual construction doesn't?", not "Explain dependency injection".
+
+One exception: terms that get conflated under load, where the mix-up causes real errors (latency and throughput, concurrency and parallelism, accuracy and precision). Card the distinction, not the definition.
+
+If the material fails a gate, say which one and why, and stop. For a skill, recommend a specific practice that would build it. Do not polish a card that should not exist.
+
+## Where cards live
+
+Card text lives in the user's Obsidian vault, one file per Anki deck: `Flashcards/<Deck>.tsv` under the vault root. Anki keeps the review history and imports these files. Nothing here talks to Anki directly.
+
+Find the vault root in Obsidian's registry: `~/Library/Application Support/obsidian/obsidian.json` on macOS, `~/.config/obsidian/obsidian.json` on Linux. Take the `path` of the vault entry with `"open": true`, or of the only entry. If there is no registry, ask the user for the path.
+
+A deck file starts with these header lines, then holds one card per line:
+
+```text
+#separator:tab
+#html:false
+#notetype:Basic
+#deck:<Deck>
+#columns:Front	Back
+<front>	<back>
 ```
 
-### Workflow for Adding Cards from Materials
+Front and back are separated by one tab character. A field holds no tab and no line break. Create the file with its header lines when the deck has none yet.
 
-When the user wants flashcards generated from existing materials (e.g. a markdown file):
-
-1. **Survey existing cards**: run `anki-tool get-cards --deck <deck>` to see what's already there.
-2. **Read the source material**: review the provided file/content.
-3. **Identify gaps**: compare source concepts against existing cards. List what's covered and what's missing.
-4. **Propose next card**: suggest the most logically important missing card first (foundational concepts before advanced ones; prerequisites before dependents).
-5. **Iterate**: refine the card with the user as described in the Flow section below.
-6. **Repeat**: once a card is finalized, propose the next gap to fill.
-
-### Prioritization Logic for Next Card
-
-- Concepts that other concepts depend on come first.
-- Definitions and core terminology before applications.
-- High-yield / high-frequency items before edge cases.
-- If unsure, present a short ranked list of 3–5 candidates and let the user pick.
-
-## Should This Be a Card?
-
-Flashcards transfer **facts**. They don't build **skills**. Most programming knowledge is skill (debugging, reading code, system design, pattern recognition). If the learner will internalize it through reps, don't card it: let the reps do the work.
-
-### The Three Gates: card only if ALL are true
-
-1. **It's arbitrary.** No amount of reasoning arrives at the answer. API signatures, CLI flags, key bindings, platform conventions, error codes. You either know it or you don't.
-2. **Blanking on it breaks flow.** The cost isn't the lookup: it's the context-switch and the time to find your place again.
-3. **You'll need it repeatedly.** One-time lookups get looked up once. Cards are for things you'll hit again and again.
-
-### Never Card
-
-- Things a search returns in 5 seconds with zero flow interruption (e.g., `Array.sort` signature).
-- Things you'll internalize through repetition anyway (common syntax, patterns you write daily).
-- Concepts and explanations: card the **hook** that unlocks the concept, not the explanation itself.
-
-### Exception: Precision-Boundary Definitions
-
-Certain terms get casually conflated, and the conflation causes real errors under pressure. Card the **distinction**, not the definition.
-
-Examples: latency vs throughput, concurrency vs parallelism, accuracy vs precision.
-
-Not because you'd forget them, but because under cognitive load you'll reach for the wrong one.
-
-## What Makes a Flashcard Work
-
-- **Question on front, answer on back.** This forces active recall: the single most effective study mechanism. Not rereading, not recognizing. Retrieving.
-- **Short wording.** Concise prompts reduce cognitive load and make review fast. Every unnecessary word is friction.
-- **Right scope.** A card can test one fact or a multi-step flow: whatever the learner needs to produce from memory. The test: can you recall the full answer from the front alone? If not, it may need splitting or rephrasing.
+A tab is easy to lose in an edit, and a line without it is a broken card. After every change to a deck file, read the file again and confirm that each card line has exactly one tab between front and back and that no other line changed.
 
 ## Flow
 
-1. **Receive materials**: user provides text, notes, a passage, a concept, or a topic with context.
-2. **Check existing cards**: if a deck is specified, run `anki-tool get-cards --deck <deck>` to avoid duplicating content.
-3. **Worth-carding check**: run the material through the Three Gates. If it's a skill rather than a fact, say why and recommend a specific practice or activity to build that skill (e.g., "This is pattern recognition: build it by doing timed debugging exercises, not by carding it"). If it fails any gate, say so and stop. Don't polish a card that shouldn't exist.
-4. **Scope check**: if the materials clearly contain content for multiple cards:
-   - Say so explicitly: "This covers more than one card's worth."
-   - Suggest how to segment the content (by topic, by fact, by relationship).
-   - Ask the user to pick which segment to turn into a card now.
-   - **Do not** produce multiple cards. Pick one or let the user choose.
-5. **Identify the core**: find the most testable idea, relationship, or flow in the chosen material.
-6. **Propose a card**: present a draft:
+1. Read the material. If the user named a deck, read that deck's file, so the new card does not repeat one already there.
+2. Run the three gates.
+3. If the material holds more than one card's worth, say so. List the candidate cards, mark the ones already in the deck, and recommend which to make first: what other cards depend on, definitions before applications, frequent before rare. Make one card, never several.
+4. Propose it:
+
+   ```text
+   FRONT: <one clear question or cue>
+   BACK:  <the minimum complete answer>
    ```
-   FRONT: <concise question or cue>
-   BACK:  <precise answer, minimal words>
-   ```
-7. **Iterate**: adjust based on user feedback. Common directions: scope, angle, phrasing, or swapping front/back.
-8. **Finalize**: once the user approves, confirm the card.
 
-## Card Quality Rules
+5. Refine with the user: scope, angle, wording, or swapping front and back.
+6. When the user approves the card, or hands over a finished one, append it as one line to the deck's file. Leave every existing line as it is. Then tell the user to import the file in Anki to pick it up.
 
-- **Front:** one clear question or cue. No ambiguous phrasing. The learner should know exactly what's being asked.
-- **Back:** the minimum complete answer. No filler, no hedging. Exact terms when they matter; plain language when they don't.
-- **Coherent:** the front should test something retrievable as a unit. If the answer has loosely related parts the learner can't recall together, flag it and suggest splitting.
-- **Self-contained:** the card should make sense without external context.
-- **Precision boundaries are the exception** to "understanding over rote labels": when conflating two terms causes real errors (latency vs throughput, concurrency vs parallelism), the exact distinction IS the card.
+## Changing an existing card
 
-## Anti-Patterns to Avoid
+Anki matches an imported line to an existing card by its front. That decides what an edit does:
 
-- Vague fronts like "What is X?": prefer "What does X do when Y?" or "What is the key difference between X and Z?"
-- Long backs that are paragraphs: split or summarize.
-- Surface-level trivia: target understanding over rote labels (except precision boundaries, see Card Quality Rules).
-- Carding concepts instead of hooks: "Explain dependency injection" is a bad card. "What problem does DI solve that manual construction doesn't?" is a hook.
-- Carding things a search solves instantly: if looking it up costs less than reviewing it over months, don't card it.
-- Carding syntax you'll learn by doing: `for` loops, common patterns, language idioms. The reps are free and more effective than the cards.
+- **Changing the back** updates the card in place at the next import and keeps its review history.
+- **Changing the front** makes Anki add the line as a new card. The old card stays in Anki, with its history, until the user deletes it there. When the user asks for a new front, make the change and say this plainly. Never change a front as a side effect of other work without asking first.
 
-## Interaction Style
+## A good card
 
-Be direct. Propose fast. Don't over-explain the card: the card should speak for itself. If materials are thin, ask one focused clarifying question, not a broad "tell me more."
+- **Front:** one clear question or cue, so the learner knows exactly what is asked. Prefer "What does X do when Y?" or "What is the key difference between X and Z?" to "What is X?".
+- **Back:** the minimum complete answer. Exact terms where they matter, plain words elsewhere, no filler.
+- **One unit:** the whole back can be recalled from the front alone. If its parts are only loosely related, split it into separate cards.
+- **Self-contained:** it makes sense without the source material.

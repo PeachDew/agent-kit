@@ -1,0 +1,3 @@
+- `git rev-parse --show-toplevel` prints the repository root's absolute path from anywhere in the working tree. `git cat-file -p <sha>` pretty-prints any object (commit, tree, blob or tag).
+- `git ls-files -o --exclude-standard` lists untracked files and skips anything the ignore rules match. `git for-each-ref --sort=-committerdate refs/heads/` lists local branches, most recently committed first.
+- `git update-index --assume-unchanged <file>` makes git stop reporting local changes to a tracked file.
