@@ -60,7 +60,7 @@ The numbers and the decision behind each row are in `evals/skills/<name>/results
 
 ## Upkeep
 
-The kit improves from what goes wrong in real use, and it is rechecked when the model or the harness changes. Four steps.
+The kit improves from what goes wrong in real use, and it is rechecked when the model or the harness changes. Four steps. The owner's side of the work, how to word a request, is in `docs/steering.md`.
 
 **1. Write a failure down when it happens.**
 
@@ -107,6 +107,8 @@ and tell me what should change. Do not edit AGENTS.md or anything under skills/.
 
 6. Compare services/core.txt with AGENTS.md and list any rule the two word
    differently.
+7. Read docs/steering.md and say which of its patterns the results on the
+   new model no longer support.
 
 Skills to recheck: the core set, plus <optional skills I still use>.
 If something cannot be run, say so and why. A check that could not run is not
@@ -127,6 +129,7 @@ This step has not been run yet. The earlier evals were built on a tool (caliper)
 | `docs/substrate-ledger.md` | Why each rule exists, how it is checked, and what each test found |
 | `evals/skills/<name>/` | How each skill was measured: `results.md` with the decision, and the tasks and checks behind it |
 | `evals/substrate/probes.md` | The tests for `AGENTS.md`: task, rule tested, pass condition |
+| `docs/steering.md` | For the owner: how to word a request to a coding agent, each pattern with its evidence |
 | `docs/history.md` | How the kit was built, the method for testing a skill, and what was learned about orchestration |
 | `docs/substrate-triage.md` | How the earlier `CLAUDE.md` was reduced to `AGENTS.md` |
 | `docs/orchestration-ideas.md` | The record of the orchestration work, closed on 2026-12-06, with its outcome at the end |

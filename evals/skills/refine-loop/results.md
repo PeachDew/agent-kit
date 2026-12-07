@@ -239,3 +239,25 @@ The shipped text stays as it is. Read with the owner after both tests:
 - The split by model is the result to act on in daily use, with the caution that it was not planned and each half is eight pairs: a revision pass helped Sonnet's drafts (7 of 8, none against) and did not help Opus's (2 of 8). Three of the four first drafts with a claim the reader marked wrong were Sonnet's. The marks cover a range from a plain error (non-maximum suppression "merges" boxes) to a claim made more exact.
 
 Not pursued: one pass against several rounds on Sonnet, and an Opus first draft against a revised Sonnet draft. Further changes come from use, through `failures.md`.
+
+## Held: a fresh reviewer in the refine step (2026-12-07)
+
+The owner's original intent for a loop was a fresh reviewer session in the refine step, for code and for prose. That design was not built and not tested. It is held, not rejected. What the nearby evidence says:
+
+| Evidence | What it means for a reviewer in the loop |
+|---|---|
+| A fresh Opus judge agreed with the owner on 3 of 8 pairs (Part 2) | A reviewer cannot decide which version is better or when a prose loop is finished |
+| A fresh Opus critic quoted real text in 60 of 61 problems, and a fresh reader found four first-draft claims the revision had corrected (Part 2, Test B) | A reviewer can supply specific findings |
+| Revision in the same session helped Sonnet's drafts (7 of 8) and not Opus's (2 of 8) (Test B) | Any gain is likely where the writer is the weaker model |
+| On code, every implementation was correct at the first try in every arm (Part 1, Test A) | These tasks left a reviewer nothing to find, so its value on code is unknown, not small |
+
+If it is reopened, the design these results point to:
+
+1. The reviewer reports findings and never a verdict. Each finding names the place, the standard, the gap and the fix.
+2. The writer acts only on a finding that can be confirmed: on code, one reproduced by a failing test; on prose, a factual error or a quoted passage.
+3. The reviewer is a fresh session on a different model from the writer, and at least as strong.
+4. The loop ends on a cap of one or two review rounds, never on the reviewer finding nothing more.
+5. The test before adoption compares results, not behaviour: for prose, one pass against one pass plus a review round, picked blind by the owner; for code, a task with planted defects that the given tests miss, counting the defects left with and without the reviewer.
+
+A reason to reopen it: entries in `failures.md` where a loop ended with a defect that a second reader would have caught.
+
