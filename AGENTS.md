@@ -30,6 +30,14 @@ Applies to every task, in any tool. Rules for one kind of work (testing, design,
 - State the assumptions a plan rests on, and flag any that would change the plan if wrong.
 - Write down what must outlast the conversation: plans, decisions with their reasons, and open questions go in a file in the repo. Update an existing file before creating a new one.
 
+## Handing work to another agent
+
+Applies where the harness can start other agents.
+
+- Hand off a piece that is mechanical, has a check, and is large enough that briefing it costs less than doing it. Keep judgment, design, and anything without a check.
+- Match the worker to the piece: a model and reasoning effort strong enough to do it correctly at the first attempt, and no stronger. When unsure between two, take the stronger: redoing failed work costs more than the difference.
+- Verify what comes back before relying on it.
+
 ## Explaining
 
 Applies when the user asks why or how, not to routine execution. The aim: they could explain it to someone else afterward.

@@ -31,11 +31,12 @@ The rules the agent follows on every task. It names no tool, skill, or path, so 
 | Do what was asked, no more | The smallest change, few tests, never get around a failing check, and confirm before anything hard to undo |
 | Know what you know | Say how sure you are, give one recommendation, follow the owner on preferences and reality on facts, and disagree when there are grounds |
 | Planning | Do not build while the owner is still weighing ideas, state the assumptions a plan rests on, and write down what must outlast the conversation |
+| Handing work to another agent | Hand off mechanical work that has a check, to a worker strong enough to get it right the first time and no stronger, and verify what comes back |
 | Explaining | Explain so the owner could explain it to someone else: the problem before the concept, how it works, a worked example where one fits |
 | Writing to the user | Precise wording and standard terms instead of simplifying, the form the content calls for, no filler |
 | Writing for other readers | Comments, commits, and docs make sense to someone who never saw the conversation |
 
-Most lines state a standard that current models already meet without being told. They stay because the standard is the owner's, and models change. Three lines showed a clear effect when tested: writing decisions to a file, writing few tests, and the list of filler words to leave out. The reason and the test for every line are in `docs/substrate-ledger.md`. The file is frozen as version 1 (git tag `agents-v1`); a line changes only on a test result or an owner decision, recorded in the ledger.
+Most lines state a standard that current models already meet without being told. They stay because the standard is the owner's, and models change. Three lines showed a clear effect when tested: writing decisions to a file, writing few tests, and the list of filler words to leave out. The reason and the test for every line are in `docs/substrate-ledger.md`. The file is at version 2 (git tag `agents-v2`): version 1 plus the section on handing work to another agent, which the owner added as a preference and which is not yet tested. A line changes only on a test result or an owner decision, recorded in the ledger.
 
 ### Skills
 

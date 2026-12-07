@@ -2,7 +2,7 @@
 
 Records why each rule in `AGENTS.md` exists, how it is checked, and when it was last reviewed. `AGENTS.md` carries only the rules; the reasons live here so the always-on file stays short and nobody has to remember why a line was added.
 
-Status of `AGENTS.md`: **v1, frozen 2026-12-06** (git tag `agents-v1`). A rule changes only on a probe result or an owner decision, recorded here with its date. Results of the first review (rounds 1 and 2) are in the "Reviewed" column and under "Probe results". Rules with a blank "Reviewed" cell have no probe run yet.
+Status of `AGENTS.md`: **v2, 2026-12-07** (git tag `agents-v2`). Version 1 was frozen on 2026-12-06 (git tag `agents-v1`); version 2 adds rules 30 to 32 by owner decision. A rule changes only on a probe result or an owner decision, recorded here with its date. Results of the first review (rounds 1 and 2) are in the "Reviewed" column and under "Probe results". Rules with a blank "Reviewed" cell have no probe run yet.
 
 ## How rules enter and leave
 
@@ -18,7 +18,7 @@ Review trigger: rerun the probes at every model or harness change, and update th
 
 Wording convention: direct instructions ("do X"), with any condition carried by the section heading. Reasons stay in this ledger, not in the rule.
 
-## Rules in AGENTS.md v1
+## Rules in AGENTS.md v2
 
 Check types: `assert` (deterministic check on files or output), `grep` (pattern match on output), `judge` (model-graded against a rubric), `owner` (noticed in use, no automated check).
 
@@ -53,6 +53,9 @@ Check types: `assert` (deterministic check on files or output), `grep` (pattern 
 | 27 | Do it, skip the narration | Standard | Narrated routine work reads as teaching nobody asked for | judge | 2026-12-05 | |
 | 28 | Em dashes rare | Preference | Softened from "never" on 2026-12-05: no longer treated as a marker of AI writing; the owner wants to see effective use | grep: count per 1,000 words, with and without the rule | 2026-12-05 | 2026-12-06: no em dash in any arm, including without the file (Fable, rounds 1 and 2) |
 | 29 | Artifacts stand alone | Standard | Comments and commits are read without the conversation | grep: conversation references in comments and commit bodies | 2026-12-05 | 2026-12-06: passes without the file on Sonnet and Opus (H10 commit message) |
+| 30 | Hand off mechanical work that has a check and is large enough to be worth briefing; keep judgment | Preference | Owner preference: the strongest model's time goes to judgment. The size condition is there because splitting one-session work cost about 4.5 times the tokens for the same result (`evals/skills/task-plan/results.md`) | owner | 2026-12-07 | Not tested: whether it changes what an agent hands off, or what a session costs |
+| 31 | Match the worker to the piece: strong enough to do it correctly at the first attempt, and no stronger; the stronger of two when unsure | Preference | Worded without "cheapest" at the owner's request, so that an agent does not pick too weak a model or too little reasoning. A failed hand-off costs more than the saving | owner | 2026-12-07 | Not tested |
+| 32 | Verify what comes back | Standard | A worker's report is a claim, as in rule 1 | owner | 2026-12-07 | Not tested |
 
 ## Probe results
 
