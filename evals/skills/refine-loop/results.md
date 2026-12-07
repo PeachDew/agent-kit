@@ -134,7 +134,7 @@ What changed from the candidate:
 | Writing: with rated examples, prove a judge and loop | Writing: no loop. One pass and one comparison with the original for changed facts, or two or three versions to choose from | No judge was admitted in Part 2 |
 | The judge is a script or a fresh session on another model | Kept, as one sentence: a model may be the check only after the same proof | Unchanged in substance |
 
-Not tested: the shipped text itself. Its three differences from the candidate (when it loads, the early stop, the comparison with the original) have not been run. Also not tested, as before: a loop that needs more than one round, a loop run unattended, and whether a loop on writing produces text the owner prefers to a single pass.
+Not tested at the time of this decision: the shipped text itself and its three differences from the candidate (when it loads, the early stop, the comparison with the original). Test A below then ran it; the early stop is still untested, since no cell had the skill loaded with the owner present. Also not tested, as before: a loop that needs more than one round, a loop run unattended, and whether a loop on writing produces text the owner prefers to a single pass.
 
 ## Test A: does the shipped wording load when it should, and only then? (2026-12-06)
 
@@ -229,3 +229,13 @@ What Test B cannot show:
 - The loop under test is the agent refining its own text in the same session, as the prompt asks. A loop with an outside judge was not tested; Part 2 found none to use.
 
 Cost of tests A and B together: 6,561,393 tokens (Test A 3,132,725; Test B 3,428,668), $9.03 as reported (Test A $3.71 with the setup check; Test B $4.66 for the sessions and $0.66 for the fact comparison).
+
+## Outcome of tests A and B (2026-12-07)
+
+The shipped text stays as it is. Read with the owner after both tests:
+
+- Test A: the description does its job. What the skill adds on code is narrower than Part 1 suggested. Asked for a loop to leave running, the bare agent already wrote tests that catch every mutant in 5 of 6 attempts. The skill's own contribution is the stop for approval and the written limits, at 1.3 times the tokens. It is kept for that step as a preference, not for a better result.
+- Test B: the "do not loop on writing" rule stands by the rule fixed in advance (9 of 16 against 12). The comparison was version 1 against the looped text, so it cannot separate one revision pass, which the skill allows, from several rounds. The three Sonnet sessions that reported a single pass were all preferred by the owner, and of the five Opus sessions that reported four passes, one was. That fits the skill's rule (one pass, then a fact check) and gives no support for further rounds.
+- The split by model is the result to act on in daily use, with the caution that it was not planned and each half is eight pairs: a revision pass helped Sonnet's drafts (7 of 8, none against) and did not help Opus's (2 of 8). Three of the four first drafts with a claim the reader marked wrong were Sonnet's. The marks cover a range from a plain error (non-maximum suppression "merges" boxes) to a claim made more exact.
+
+Not pursued: one pass against several rounds on Sonnet, and an Opus first draft against a revised Sonnet draft. Further changes come from use, through `failures.md`.
