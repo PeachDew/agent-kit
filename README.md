@@ -19,37 +19,6 @@ Everything is placed as a link into this checkout, so an edit here is live at on
 | Claude Code | `~/.claude/CLAUDE.md` (it has no user-level `AGENTS.md`) | `~/.claude/skills/<name>` |
 | pi | `~/.pi/agent/AGENTS.md` | `~/.pi/agent/skills/<name>` |
 
-### Cloud sessions
-
-A Claude Code cloud session (claude.ai/code) does not read `~/.claude`, so the kit installed on a local machine is absent there. A repository that should work with the kit in the cloud carries a `SessionStart` hook that installs it at the start of each session:
-
-1. Copy `cloud/session-start.sh` to `<repo>/.claude/hooks/session-start.sh`.
-2. Register it in `<repo>/.claude/settings.json`:
-
-   ```json
-   {
-     "hooks": {
-       "SessionStart": [
-         {
-           "matcher": "startup|resume|clear|compact",
-           "hooks": [
-             { "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/session-start.sh" }
-           ]
-         }
-       ]
-     }
-   }
-   ```
-
-The hook does nothing on a local machine. In the cloud it uses a checkout of the kit beside the repository or in `$HOME`, or clones this repository, runs `./install.sh claude --all-skills`, and prints `AGENTS.md`, which the session adds to the agent's context.
-
-Two limits, from the Claude Code documentation on cloud environments (read 2026-12-11):
-
-- A session started with several repositories loads hooks from none of them. Start the session with the one repository; the hook fetches the kit.
-- Plain output from a hook is capped at 10,000 characters. `AGENTS.md` and the hook's own lines come to about 4,800.
-
-The hook was tested on a local machine with the cloud variable set (clone, existing checkout, failed clone). It has not yet run in a cloud session.
-
 ## What is in it
 
 ### `AGENTS.md`
