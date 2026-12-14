@@ -5,8 +5,8 @@ description: >-
   vault by Getting Things Done (GTD) principles, and manage tasks with the
   Obsidian Tasks plugin. Use when cleaning up or revamping the vault, deciding
   what notes to merge, split, or restructure, creating, scheduling, or querying
-  tasks, or setting up GTD-aligned structure (inbox, projects, areas of focus,
-  someday/maybe).
+  tasks, or setting up GTD-aligned structure (inbox, projects, reference,
+  archive).
 ---
 
 # Obsidian vault
@@ -25,20 +25,33 @@ Files are Markdown. The filename is the note title.
 ## Layout
 
 ```text
-00 Inbox/          quick capture, unprocessed
-10 Projects/       active, one note per project
-20 Areas/          ongoing responsibilities (Work, Personal, Finance...)
-30 Someday-Maybe/  incubating, not active
-40 Reference/      knowledge that needs no action
-99 Archive/        completed and stale
+00 Inbox/      quick digital capture, unprocessed; new notes are created here
+10 Projects/   one note per thing being worked on
+40 Reference/  everything kept but not acted on
+99 Archive/    finished or dead
 ```
 
-- Keep actionable and reference material apart. A note that mixes a live task list with reference content is split.
-- New and unsorted notes go to `00 Inbox/` first. Processing an inbox item means deciding: action or reference; if action, a project (more than one step) or a single next action; then filing it.
-- A project note states its outcome ("done means...") at the top and one concrete next action. Rename a vague title (`App Idea`) to the outcome.
-- Dormant or aspirational items go to `30 Someday-Maybe/`, not beside active work.
-- Prefer a shallow structure. Do not add folders or plugins the user did not ask for.
-- Weekly review: empty the inbox, check each project has a next action, review Someday-Maybe, fix broken links, archive stale notes.
+The vault root holds no notes. The layout is deliberately minimal: the user adds structure only when they feel its absence, so do not add folders, templates, or plugins they did not ask for. `Areas`, `Someday-Maybe`, and a people folder were considered and deferred; ongoing responsibilities and dormant ideas go in `40 Reference/` until the user asks for more.
+
+The vault is one half of a two-part system. A paper notebook takes handwritten capture during the day (dated pages, a margin mark on anything that must outlive the day). The vault holds what must be found again. Two habits connect them:
+
+- Capture goes to the notebook or to `00 Inbox/`, nowhere else, and is not sorted at capture time.
+- An end-of-day pass moves marked paper items and inbox notes into a project or reference note, or deletes them. On Fridays the pass also checks that each project has a next step.
+
+A project note has two parts and no template:
+
+```markdown
+- [ ] next step
+- [ ] Waiting: who, what
+
+## Log
+- 2026-12-14: what happened, what was decided and why
+```
+
+- Open tasks sit at the top. Something the user is waiting on is a task that starts with `Waiting:`.
+- The log takes meeting notes and decisions alike, newest first. An entry transferred from paper carries the date of the paper page, not the date it was typed.
+- A project note may also open with a `**Done means:**` line. Rename a vague title (`App Idea`) to the outcome.
+- Keep actionable and reference material apart: no live task list in `40 Reference/`.
 
 ## Tasks
 
